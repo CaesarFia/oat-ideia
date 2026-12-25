@@ -250,6 +250,7 @@ void done(vec3 w,vec3 n,float al,float ac,float sh){vW=w;vN=n;vQ=vec4(al,ac,clam
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.sharp.f); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.disable(gl.DEPTH_TEST);
     const px = s => [1 / s.w, 1 / s.h]; pass(progs.down, T.half, { uTex: T.sharp }, { uPx: px(T.sharp) }); const soft = (o.blur ?? 0) > 0; if (soft) pass(progs.bokeh, T.soft, { uTex: T.half }, { uPx: px(T.half), uRad: Math.min(15, h / 100) });
     pass(progs.glow, T.g1, { uTex: T.half }, { uPx: [1 / T.half.w * 2, 0], uCut: .85 }); pass(progs.glow, T.g2, { uTex: T.g1 }, { uPx: [0, 1 / T.g1.h * 1.4], uCut: 0 }); pass(progs.glow, T.g1, { uTex: T.g2 }, { uPx: [1 / T.g1.w * 3, 0], uCut: 0 }); pass(progs.glow, T.g2, { uTex: T.g1 }, { uPx: [0, 1 / T.g1.h * 3], uCut: 0 });
+    if (o.quiet) return; // only getting ready: nothing goes on screen
     pass(progs.last, null, { uTex: T.sharp, uSoft: soft ? T.soft : T.half, uGl: T.g2 }, { uEnd: [o.light ?? 1, soft ? 1 : 0, o.bloom ?? .55, o.edge ?? 1] });
   };
   return { gl, render, sets, plantField, computer, FLOOR, mesh, vao, many, slab, spike, place, tubeAlong, join, grid, free, spin, lost: () => gl.isContextLost() };

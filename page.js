@@ -209,7 +209,7 @@ const roots = () => {
   const P = rows.map(Y), U = X(x), end = P[P.length - 1]; let d = `M0 ${SEEDY + 20}C-14 ${SEEDY + 190} 46 ${y1 - 160} 8 ${y1 - 10}C-30 ${y1 + 120} ${U + 60} ${P[0] - 210} ${U} ${P[0]}`; P.slice(1).forEach((y, i) => { const m = i % 2 ? 1 : -1; d += `C${U + 30 * m} ${lerp(P[i], y, .3)} ${U - 34 * m} ${lerp(P[i], y, .7)} ${U} ${y}`; }); d += `C${U + 14} ${end + 60} ${U - 22} ${end + 160} ${U + 6} ${end + 300}`;
   const parts = [], add = (pts, r0, r1, kind, from) => { let clock = from, top = -1e9; const m = g3.tubeAlong(pts, f => 1, kind > .5 ? 5 : 10), rows2 = pts.length, sides = m.p.length / 3 / rows2, u4 = []; pts.forEach((q, i) => { const f = i / (rows2 - 1), r = lerp(r0, r1, f); if (from === undefined) clock = top = Math.max(top, q[1]); else if (i) clock += Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1]) * .7; for (let j = 0; j < sides; j++) { const o = (i * sides + j) * 3; m.p[o] = q[0]; m.p[o + 1] = q[1]; m.p[o + 2] = q[2]; u4.push(r, clock, kind, 0); } }); m.u4 = u4; parts.push(m); };
   const main = along(d, 260, f => 26 + 12 * Math.sin(f * 21)); add(main, 13, 5, 0); rows.forEach((_, i) => add(along(`M${U} ${P[i] - 26}C${U + 6} ${P[i]} ${U + 20} ${P[i]} ${X(x1 - 16)} ${P[i]}`, 26, f => 24 - 8 * f), 7.5, 2, 0, P[i] - 26));
-  for (let i = 0; i < 90; i++) { const q = main[Math.min(259, 8 + Math.floor(i * 2.75))], s = i % 2 ? 1 : -1, l = 60 + 170 * rnd(i * 3.3), a = .4 + .9 * rnd(i * 5.1); add(along(`M${q[0]} ${q[1]}q${s * l * .4} ${l * .12} ${s * l * .62 * a} ${l * .5}t${s * l * .3} ${l * .55}`, 14, f => q[2] - 6 - 14 * f), 2.6 + 1.6 * rnd(i), .5, .75, q[1] + 26); }
+  for (let i = 0; i < 90; i++) { const q = main[Math.min(259, 8 + Math.floor(i * 2.75))], s = i % 2 ? 1 : -1, l = (60 + 170 * rnd(i * 3.3)) * (q[1] > y1 && q[0] > U + 70 ? .4 : 1) /* short where the root runs above the words */, a = .4 + .9 * rnd(i * 5.1); add(along(`M${q[0]} ${q[1]}q${s * l * .4} ${l * .12} ${s * l * .62 * a} ${l * .5}t${s * l * .3} ${l * .55}`, 14, f => q[2] - 6 - 14 * f), 2.6 + 1.6 * rnd(i), .5, .75, q[1] + 26); }
   rootMesh.forEach(m => g3.free(m)); const all1 = g3.join(...parts), shoot2 = (() => { const n = parts.length; add(along(`M0 ${SEEDY - 40}C10 ${SEEDY - 110} -8 60 0 -6`, 30, () => 30), 8, 5, .35, 0); return parts[n]; })();
   rootMesh = [g3.vao(all1, parts.slice(0, -1).flatMap(m => m.u4)), g3.vao(shoot2, shoot2.u4)];
 };
@@ -237,22 +237,23 @@ const frame = now => {
   // Two scenes can share the screen for a moment. The one that is arriving sets the 3D view.
   const act = vis.filter(b => scenes[b.id]), top = act[act.length - 1];
   for (const b of act) { const S = scenes[b.id], p = lim((sy - b.y) / Math.max(1, b.h - H)), over = Math.max(0, sy - (b.y + b.h - H)); if (b === top || p < 1 || b.at !== 1) { S.dom(p, t, over); b.at = p; } if (b !== top) continue; live = true;
-    if (flat) flat.paint(S.flat(p), t); else if (moving || was || now - moved < 1600 || tick % 2) { const v = S.view(p, over, t, b); if (v) { v.o.fields?.forEach(f => need(f.set)); if (resized) { size(); resized = false; } /* changing the size wipes the picture, so do it right before drawing */ g3.render(v.L.m ? v.L : lens(v.L), v.o); pace(dt); } } }
+    if (flat) flat.paint(S.flat(p), t); else if (moving || was || fresh || resized || now - moved < 1600 || tick % 2) { const v = S.view(p, over, t, b); if (v) { v.o.fields?.forEach(f => need(f.set)); if (resized) { size(); resized = false; } /* changing the size wipes the picture, so do it right before drawing */ g3.render(v.L.m ? v.L : lens(v.L), v.o); fresh = false; pace(dt); } } }
   tick++; plain();
   const head = box.find(b => b.y <= Y + 36 && b.y + b.h > Y + 36) || box[0], bar = LIGHT[head.id]; R.now = head; document.body.classList.toggle('light', !!bar); document.body.style.setProperty('--bar', bar || BAR[head.id] || (film[head.id] && solidTop > .02 ? `rgba(22,33,46,${solidTop.toFixed(3)})` : 'transparent'));
-  const sw = 1 - seg(Y / vh, .25, .5); $('switch').style.opacity = sw.toFixed(2); $('switch').style.visibility = sw ? 'visible' : 'hidden';
+  const sw = 1 - (phone ? seg(Y / vh, .04, .13) : seg(Y / vh, .15, .35)); $('switch').style.opacity = sw.toFixed(2); $('switch').style.visibility = sw ? 'visible' : 'hidden';
   $('bar').firstElementChild.style.transform = `scaleX(${lim(sy / far0).toFixed(4)})`;
   if ((moving || live && !calm.matches) && !document.hidden) kick();
 };
 // If this computer can't keep up, draw the 3D picture a little smaller. If that doesn't help (a phone saving battery, say), go back to the sharp one.
-let resized = false, steady = 0, sum = 0, seen = 0, tried = null, fails = 0;
+let resized = false, fresh = true, steady = 0, sum = 0, seen = 0, tried = null, fails = 0;
 const pace = dt => {
+  if (ahead.length) { steady = sum = seen = 0; return; } // still getting ready, so this says nothing about its speed
   if (++steady < 8 || fails > 1) return; sum += dt; if (++seen < 30) return; const avg = sum / seen, low = phone ? 1 : .7; sum = seen = 0;
   if (avg < 24) { tried = null; return; }
   if (best > low) { tried ||= { avg, best }; best = Math.max(low, best - (avg > 40 ? .35 : .2)); } else if (tried) { if (avg > tried.avg * .85) { best = tried.best; fails++; } tried = null; } else return;
   steady = 0; resized = true;
 };
-const size = () => { if (!g3) return; const k = Math.min(devicePixelRatio || 1, best), w = Math.round(W * k), h = Math.round(H * k); if (deep.width !== w || deep.height !== h) { deep.width = w; deep.height = h; } };
+const size = () => { if (!g3) return; const k = Math.min(devicePixelRatio || 1, best), w = Math.round(W * k), h = Math.round(H * k); if (deep.width !== w || deep.height !== h) { deep.width = w; deep.height = h; fresh = true; } };
 const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
 let ow = 0, oh = 0; const resize = () => { const w = document.documentElement.clientWidth, h = (g3 ? deep : $('world')).clientHeight || innerHeight; /* the canvas keeps its height when a phone's address bar hides, so nothing jumps */ if (w !== ow || h !== oh) { ow = W = w; oh = H = h; if (phone !== small.matches) { phone = small.matches; setCards(); $('switch').textContent = WORDS[phone ? 'switchp' : 'switch'][lang]; } flat?.land(); size(); shoot(); rows2(); measure(); } kick(); };
 build(); resize();
@@ -262,9 +263,9 @@ deep.addEventListener?.('webglcontextlost', e => { e.preventDefault(); try { ses
 const settle = new ResizeObserver(() => { measure(); kick(); }); settle.observe(document.querySelector('main')); document.fonts?.ready.then(() => { shoot(); measure(); kick(); });
 kick();
 // Grow the fields ahead of time, one per quiet moment, so scrolling never waits for them.
-const idle = window.requestIdleCallback || (f => setTimeout(f, 120)), ahead = g3 ? ['clearing', 'way', 'plot0', 'plot1', 'plot2', 'plot3'].map(k => () => { need(k); g3.render(lens(eye({ s: .4 })), { t: 0, sky: SKY.day, floor: FLOOR, fields: [{ set: k, G: 1, ripe: .5 }], blur: 1, solids: k === 'way' ? signSolids() : k === 'clearing' ? frontDesk() : [], fly: k === 'plot3' ? { go: 1, mesh: letters() } : null }); frame(performance.now()); }) : ['#7f97ac', '#5d7891', '#d9b979', '#b08a3f'].map((c, i) => () => crowd(c, i % 2 ? .9 : 1.8));
-// Let the browser get to know the films and the signs too, out of sight behind the scenery, so nothing pauses the first time it is seen.
-const behind = (e, act) => () => new Promise(done => { if (moving || scrollY > H * 2) return done(); e.style.cssText = 'position:fixed;inset:0;z-index:-2'; act(); requestAnimationFrame(() => requestAnimationFrame(() => { e.style.cssText = ''; done(); })); });
+const idle = window.requestIdleCallback || (f => setTimeout(f, 120)), ahead = g3 ? ['clearing', 'way', 'plot0', 'plot1', 'plot2', 'plot3'].map(k => () => { need(k); g3.render(lens(eye({ s: .4 })), { quiet: 1, t: 0, sky: SKY.day, floor: FLOOR, fields: [{ set: k, G: 1, ripe: .5 }], blur: 1, solids: k === 'way' ? signSolids() : k === 'clearing' ? frontDesk() : [], fly: k === 'plot3' ? { go: 1, mesh: letters() } : null }); fresh = true; frame(performance.now()); }) : ['#7f97ac', '#5d7891', '#d9b979', '#b08a3f'].map((c, i) => () => crowd(c, i % 2 ? .9 : 1.8));
+// Let the browser get to know the films and the signs too, so nothing pauses the first time it is seen. They sit on top of the page while it does, so they are kept too faint to see (at 0 the browser would skip them).
+const behind = (e, act) => () => new Promise(done => { if (moving || scrollY > H * 2) return done(); e.style.cssText = 'position:fixed;inset:0;opacity:.001;pointer-events:none'; act(); requestAnimationFrame(() => requestAnimationFrame(() => { e.style.cssText = ''; done(); })); });
 for (const p of [.12, .24, .36, .44, .5, .57, .66, .74, .8, .88]) ahead.push(behind($('ana').parentElement, () => film.s2.g.show(p, 0, true)));
 for (const p of [.08, .2, .25, .3, .42, .5, .66, .8, .93]) ahead.push(behind($('clinic').parentElement, () => film.s3.g.show(p, 0, true)));
 for (const p of [.1, .2, .3, .4, .5, .6, .7, .8, .9]) ahead.push(behind($('signs'), () => scenes.s5.dom(p)));
