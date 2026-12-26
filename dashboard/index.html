@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O.A.T Health Clinic, dashboard (prévia)</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap">
+<style>
+.prev{position:fixed;left:16px;bottom:16px;z-index:25;margin:0;padding:8px 16px;border-radius:20px;background:#141d27;color:#fff;font-size:14px;font-weight:600;line-height:1.4;pointer-events:none;transition:opacity .2s}body:has(#toast:not([hidden])) .prev{opacity:0}@media print{.prev{display:none}}
+#phone{width:min(360px,calc(100vw - 40px));display:grid;gap:10px;margin-top:4px}#phone .pair{background:#fffffff0;color:var(--ink);border-radius:20px;overflow:hidden;text-align:left}#phone label{display:block;padding:10px 18px 0;font-size:13px;font-weight:600;color:var(--mute)}#phone input{width:100%;border:0;background:none;padding:0 18px 11px;font-size:22px;letter-spacing:.2em;font-variant-numeric:tabular-nums;outline:0}#phone .pair:focus-within{box-shadow:0 0 0 3px var(--gold)}#phone .main{min-height:54px;border-radius:27px;font-size:17px}#phone[hidden],#phoneerr[hidden]{display:none}#phoneerr{margin:0!important;padding:8px 16px;border-radius:20px;background:var(--ink);font-size:16px}#restart{justify-self:center;padding:0 20px;border-radius:22px;background:#141d27b3;color:#fff;text-decoration:none}#restart:hover{background:#141d27}#login>div>p{max-width:30em;margin-inline:auto;text-wrap:balance}
+:root{color-scheme:light;--ink:#141d27;--mute:#5d6875;--slate:#3d5570;--deep:#22344a;--dusty:#b7c7d6;--mist:#edf1f4;--beige:#f4ede0;--gold:#d8b250;--gold2:#e4c575;--bg:#fff;--card:#fff;--grid:#e6eaee;--was:#9aabbb;--ok:#1b7046;--warn:#8a5600;--bad:#b3261e;
+--ease:cubic-bezier(.2,.9,.2,1);--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);
+--g:max(20px,calc((100vw - 1280px)/2),4vw);--sans:-apple-system,BlinkMacSystemFont,"Inter Tight","Inter","Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html,body{min-height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:700;letter-spacing:-.035em;line-height:1.04;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid #5b87b5;outline-offset:3px;border-radius:10px}main:focus,h2:focus{outline:0}
+.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mute{color:var(--mute)}small{font-size:14px}mark{background:#f3dfa6;color:inherit;border-radius:4px}
+.btn,button.main,.acts button,.say button,.vis button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:22px;font-weight:600;background:var(--mist);transition:background-color .2s,scale .35s var(--spring)}
+.btn:hover,.acts button:hover,.say button:hover,.vis button:hover{background:#dfe6ec}.btn:active,button.main:active,.acts button:active{scale:.95}
+button.main,.acts button.main,.say button.main{background:var(--ink);color:#fff}button.main:hover,.acts button.main:hover,.say button.main:hover{background:var(--slate)}
+.gold,.gold:hover{background:var(--gold);color:var(--ink)}.gold:hover{background:var(--gold2)}
+
+/* top bar */
+#bar{position:fixed;inset:0 0 auto;z-index:30;height:84px;padding:0 var(--g);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:#fff;transition:background-color .35s,color .35s,opacity .6s .5s}
+.solid #bar{background:#ffffffd1;backdrop-filter:saturate(1.8) blur(22px);-webkit-backdrop-filter:saturate(1.8) blur(22px);color:var(--ink)}
+.out #bar{opacity:0;pointer-events:none;transition-delay:0s}
+#bar .logo{width:62px;height:62px;display:block}#nav{position:relative;display:flex;gap:2px}
+#nav button{position:relative;z-index:1;height:48px;padding:0 22px;border-radius:24px;font-weight:600;font-size:18px;white-space:nowrap}#nav i{position:absolute;top:0;left:0;height:48px;width:0;border-radius:24px;background:#ffffff33;transition:translate .5s var(--spring),width .5s var(--spring)}.solid #nav i{background:#141d2714}
+#bar .end{justify-self:end;display:flex;align-items:center;gap:8px}#bar .end>button{height:48px;min-width:48px;padding:0 13px;border-radius:24px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:600;font-size:17px}#bar .end>button .ico{width:23px;height:23px}#bar .end>button:not(.gold):hover{background:#ffffff2e}.solid #bar .end>button:not(.gold):hover{background:#141d2712}#bar .end>.gold{padding:0 20px 0 15px;color:var(--ink)}#cmdk{display:none}@media(min-width:1500px){#cmdk{display:inline}}
+.lang{display:flex;padding:4px;border-radius:24px;background:#ffffff2b;transition:background-color .35s}.lang button{height:40px;min-width:44px;border-radius:20px;text-align:center;font-weight:600;font-size:16px}.lang [aria-pressed=true]{background:#fff;color:var(--ink)}.solid .lang{background:#141d2712}.lang.corner{position:absolute;right:var(--g);top:22px}
+#me{position:fixed;inset:84px var(--g) auto auto;margin:0;border:0;padding:8px;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 18px 50px #141d2733;width:220px;opacity:0;translate:0 -8px;scale:.96;transform-origin:100% 0;transition:opacity .2s,translate .35s var(--spring),scale .35s var(--spring),display .2s allow-discrete,overlay .2s allow-discrete}#me:popover-open{opacity:1;translate:0;scale:1}@starting-style{#me:popover-open{opacity:0;translate:0 -8px;scale:.96}}
+#me p{padding:8px 12px 10px}#me button{display:flex;align-items:center;gap:12px;width:100%;height:44px;padding:0 12px;border-radius:12px;font-weight:500}#me button:hover{background:var(--mist)}
+
+/* the living day */
+#stage{position:relative;height:clamp(580px,89svh,880px);overflow:hidden;background:#5d83a8;color:#fff;transition:height 1.1s var(--ease)}.out #stage{height:100svh}#stage{transition:none!important}.flow #stage{transition:height 1.1s var(--ease)!important}.v-Patients #stage,.v-Analytics #stage{height:0}
+#field{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hi{position:absolute;left:var(--g);right:var(--g);top:clamp(108px,15svh,142px);pointer-events:none;transition:opacity .8s .5s,translate 1s .4s var(--ease)}.out #hi{opacity:0;translate:0 40px}
+#hi h1{font-size:clamp(38px,6vw,86px);letter-spacing:-.05em;line-height:.98;text-shadow:0 1px 30px #23415e40}#hi p{margin-top:16px;font-size:clamp(17px,1.5vw,21px);font-weight:500}
+#hours span{position:absolute;bottom:18px;translate:-50% 0;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.85;white-space:nowrap}#hours,#spots{transition:opacity .6s .6s}.out #hours,.out #spots,.out #visit{opacity:0!important;pointer-events:none}
+#spots button{position:absolute;bottom:0;width:30px;translate:-50% 0;border-radius:15px}
+#visit{position:absolute;left:0;top:0;z-index:2;width:252px;padding:14px 16px 14px;border-radius:20px;background:#fffffff2;color:var(--ink);box-shadow:0 16px 44px #14253847;transition:opacity .3s;will-change:transform}
+#visit::after{content:"";position:absolute;bottom:-7px;left:var(--px);width:18px;height:18px;margin-left:-9px;rotate:45deg;border-radius:4px;background:#fff}#visit .t{display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}#visit b{display:block;font-size:20px;letter-spacing:-.025em;margin:2px 0 1px}#visit .r{display:flex;gap:8px;margin-top:12px}#visit .r button{flex:1;height:38px;border-radius:19px;font-weight:600;font-size:15px;text-align:center;background:var(--mist)}#visit .r button:hover{background:#dfe6ec}#visit .r [data-done]{background:var(--gold)}#visit .r [data-done]:hover{background:var(--gold2)}#visit .did{color:#7a5a08;font-weight:600;display:flex;align-items:center;gap:6px;height:38px}
+
+/* sign in */
+#login{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;text-align:center;transition:opacity .5s,scale .8s var(--ease),visibility 0s .8s}body:not(.out) #login{opacity:0;scale:1.12;visibility:hidden;pointer-events:none}
+#login .logo{width:clamp(120px,19svh,176px);height:auto;aspect-ratio:1}#login h1{font-size:clamp(40px,5.6vw,80px);letter-spacing:-.05em}
+#signin{width:min(360px,calc(100vw - 40px));display:grid;gap:10px;margin-top:4px}#signin .pair{background:#fffffff0;color:var(--ink);border-radius:20px;overflow:hidden;text-align:left}#signin label{display:block;padding:10px 18px 0;font-size:13px;font-weight:600;color:var(--mute)}#signin input{width:100%;border:0;background:none;padding:0 18px 11px;font-size:17px;outline:0}#signin .pair>div{position:relative}#signin .pair>div+div::before{content:"";position:absolute;left:18px;right:0;top:0;height:1px;background:#141d271f}#signin .pair>div:focus-within{background:#fff;box-shadow:inset 0 0 0 3px var(--gold);border-radius:20px}#eye{position:absolute;right:8px;top:9px;width:44px;height:44px;display:grid;place-items:center;color:var(--mute)}
+#signin .main{min-height:54px;border-radius:27px;font-size:17px}#login p{margin-top:14px;font-size:17px;font-weight:500}
+
+main{display:block;padding-bottom:0}.v-Patients main,.v-Analytics main{padding-top:128px;min-height:100svh}
+section.w{padding-inline:var(--g)}
+
+/* people */
+.people{padding-top:clamp(56px,7vw,96px)}.tabs2{display:flex;flex-wrap:wrap;gap:6px clamp(18px,2.1vw,32px);margin-bottom:clamp(20px,2.4vw,34px)}
+.tabs2 button{font-size:clamp(20px,1.86vw,28px);font-weight:700;letter-spacing:-.035em;line-height:1.25;color:#98a3ae;transition:color .25s}.tabs2 button:hover{color:var(--mute)}.tabs2 [aria-pressed=true]{color:var(--ink)}.tabs2 sup{font-size:.5em;letter-spacing:0;margin-left:.3em;font-variant-numeric:tabular-nums;vertical-align:.75em;line-height:0}
+.folk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px clamp(20px,4vw,64px);margin-inline:-14px}
+.one{display:flex;align-items:center;gap:14px;min-height:72px;padding:8px 14px;border-radius:20px;transition:background-color .2s;animation:rise .55s calc(var(--i)*28ms) var(--ease) backwards}.one:hover{background:var(--mist)}.one>div{flex:1}.one p{color:var(--mute);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm{font-weight:600;font-size:17px;letter-spacing:-.015em;line-height:1.3;border-radius:6px}button.nm:hover{color:#2f5c8a}
+.one .do{height:38px;padding:0 16px;border-radius:19px;font-weight:600;font-size:15px;background:var(--mist);flex:none;transition:background-color .2s,color .2s,scale .35s var(--spring)}.one:hover .do{background:var(--ink);color:#fff}.one .do:active{scale:.93}.one .did{color:#7a5a08;font-weight:600;display:flex;gap:6px;align-items:center}
+.mono{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:600;font-size:15px;letter-spacing:-.01em;background:linear-gradient(#c6d3df,#a9bccd);color:var(--deep)}.mono.Couple{background:linear-gradient(#efe3cb,#dccba6)}.mono.Family{background:linear-gradient(#ecd08a,#d8b250)}.mono.guest{background:var(--mist);color:var(--mute)}
+.at{width:76px;flex:none;font-weight:600;font-variant-numeric:tabular-nums;font-size:15px}.more{margin-top:18px}
+.st{font-weight:600}.st::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:8px;vertical-align:1px}.Left{color:var(--mute)}.Active{color:var(--ok)}.Waiting{color:var(--warn)}.Failed{color:var(--bad)}
+
+/* month */
+.month{padding-top:clamp(72px,9vw,136px);display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,364px);gap:clamp(20px,2.6vw,40px)}
+.mh{grid-column:1/-1;display:flex;justify-content:space-between;align-items:end}.mh h2{font-size:clamp(44px,6vw,88px);letter-spacing:-.055em}.mh h2 span{color:#a9b3bd}.turn{display:flex;gap:6px}.round{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--mist);transition:background-color .2s,opacity .2s,scale .35s var(--spring)}.round:hover{background:#dfe6ec}.round:active{scale:.9}.round:disabled{opacity:.35;cursor:default}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(104px,1fr);gap:6px}.dow{font-size:14px;font-weight:600;color:var(--mute);padding:0 10px 4px}
+.day{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:1px;padding:9px 10px;border-radius:16px;color:#98a3ae;font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums;transition:scale .45s var(--spring),box-shadow .25s}.day i{font-style:normal;font-weight:600;font-size:17px;letter-spacing:-.02em;margin-bottom:auto}
+.day.has{color:var(--ink);background:color-mix(in oklab,var(--slate) calc(var(--k)*100%),#eaf0f5)}.day.dk{color:#fff}.day span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.day span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1.5px}.day span.v::before{background:none;box-shadow:inset 0 0 0 1.5px currentColor}.day em{font-style:normal;font-weight:600}
+.day.sel{scale:1.05;z-index:2;box-shadow:0 14px 30px #1a2c4040}.day.today::after{content:"";position:absolute;inset:-3px;border-radius:19px;border:4px solid var(--gold);pointer-events:none}
+.mf{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--mute);font-size:15px}.mf .k::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--slate);margin-right:7px}.mf .k.v::before{background:none;box-shadow:inset 0 0 0 2px var(--slate)}
+#dayp{position:relative;border-radius:28px;background:var(--beige);overflow:hidden}#dayp>div{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr)}#dayp header{padding:24px 24px 14px}#dayp h3{font-size:30px}#dayp header p{color:#6a604c;margin-top:4px}
+#dayp .roll{overflow-y:auto;padding:0 12px 16px;scrollbar-width:thin;scrollbar-color:#cdbf9f transparent}.ap{display:grid;grid-template-columns:84px minmax(0,1fr);width:100%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.42;animation:rise .4s calc(min(var(--i),9)*18ms) var(--ease) backwards}.ap time{font-weight:600;font-variant-numeric:tabular-nums;color:#6a604c;padding-top:1px}.ap b{display:block;font-size:16px;font-weight:600;letter-spacing:-.015em}.ap span span{color:#6a604c;display:block}button.ap:hover{background:#fff9}.ap em{font-style:normal;font-weight:600;color:#7a5a08}
+@media(hover:hover){.roll:not(.on){pointer-events:none}}
+
+/* money */
+.money{margin-top:clamp(80px,10vw,150px);padding-block:clamp(56px,7vw,104px) clamp(40px,5vw,72px);background:var(--deep);color:#fff}.money .bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:22px;background:var(--mist)}.seg button{height:38px;padding:0 16px;border-radius:19px;font-weight:600;font-size:15px;color:var(--mute);transition:background-color .2s,color .2s}.seg button:hover{color:var(--ink)}.seg [aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 5px #141d2726}
+.money .seg{background:#ffffff17}.money .seg button{color:#c2cedb}.money .seg button:hover{color:#fff}.money .seg [aria-pressed=true]{background:#fff;color:var(--ink)}
+.money .big{display:block;margin-top:clamp(26px,3.4vw,48px);font-size:clamp(64px,11vw,168px);font-weight:700;letter-spacing:-.065em;line-height:.9;font-variant-numeric:tabular-nums}.money #now{font-size:clamp(17px,1.5vw,21px);color:#c2cedb;margin-top:16px;min-height:1.5em}
+#plot{position:relative;height:clamp(240px,34vh,340px);margin-top:12px;cursor:crosshair}#plot svg{display:block;width:100%;height:100%;overflow:visible}#plot text{font-size:14px;fill:#a9b8c8}
+#table{max-height:340px;overflow:auto;margin-top:20px}.money table{color:#fff}.link{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{text-align:left;font-weight:600}td,th{padding:9px 0}td:last-child,th:last-child{text-align:right}
+
+/* patients */
+.find{position:relative;margin-bottom:24px}.find input{width:100%;border:0;outline:0;background:none;padding:0 110px 0 0;height:1.3em;font-size:clamp(38px,6vw,86px);font-weight:700;letter-spacing:-.05em;caret-color:var(--gold)}.find input::placeholder{color:#c0c8d0}.find input::-webkit-search-cancel-button{display:none}.find button{position:absolute;right:0;top:50%;translate:0 -50%}
+.filt{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:18px}.filt .seg{flex-wrap:wrap}#count{color:var(--mute)}
+.row{display:grid;grid-template-columns:44px minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1.2fr) minmax(0,1.3fr) 20px;gap:16px;align-items:center;width:calc(100% + 28px);margin-inline:-14px;min-height:72px;padding:8px 14px;border-radius:20px;transition:background-color .15s}.row:hover{background:var(--mist)}.row b{font-weight:600;font-size:17px;letter-spacing:-.015em}.row small{display:block;font-weight:400;color:var(--mute);letter-spacing:0}.row>.ico{color:#a9b3bd}
+#rows .letter{font-size:22px;font-weight:700;letter-spacing:-.03em;padding:22px 0 6px;position:sticky;top:84px;background:#fffffff2;z-index:1}
+
+/* analytics */
+.ana{padding-inline:var(--g);padding-bottom:110px}.ana .top{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:end;margin-bottom:clamp(28px,3.4vw,48px)}.ana h1{font-size:clamp(44px,6vw,88px);letter-spacing:-.055em}.ctl{display:flex;flex-wrap:wrap;gap:8px}
+select{appearance:none;min-height:44px;border:0;border-radius:22px;padding:0 42px 0 18px;font-weight:600;background:var(--mist) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235d6875' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 18px center}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px;border-radius:32px;background:var(--mist)}.kpis button{padding:18px 20px 16px;border-radius:26px;transition:background-color .25s,box-shadow .25s}.kpis button:hover{background:#fff8}.kpis [aria-pressed=true],.kpis [aria-pressed=true]:hover{background:#fff;box-shadow:0 4px 18px #141d2714}.kpis span.n{display:block;font-weight:600;color:var(--mute);font-size:15px}.kpis b{display:block;font-size:clamp(30px,3.3vw,48px);letter-spacing:-.05em;line-height:1.15;font-variant-numeric:tabular-nums}
+.hero2{padding-top:30px}.plot{position:relative;height:210px}.plot.high{height:clamp(280px,42vh,420px)}.plot svg{display:block;width:100%;height:100%;overflow:visible}.plot text{font-size:14px;fill:var(--mute);font-variant-numeric:tabular-nums}.plot .ln{fill:none;stroke:var(--slate);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.plot .was{stroke:var(--was);stroke-width:2.5;stroke-dasharray:.5 7;stroke-linecap:round}.plot .hit{fill:transparent;outline:0}.plot .dot{opacity:0}.plot .hit:hover+.dot,.plot .hit:focus+.dot,.plot .dot.one{opacity:1}.plot .hit.col:hover{fill:#3d557010}.tb{max-height:420px;overflow:auto}
+.tip{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-100%);background:var(--ink);color:#fff;padding:9px 14px;border-radius:14px;font-size:14px;line-height:1.4;white-space:nowrap}.tip b{display:block;font-size:18px;letter-spacing:-.02em}
+.key{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:14px;color:var(--mute);margin-top:10px}.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--c)}.key .l::before{width:20px;height:0;border-radius:0;background:none;border-top:3px solid var(--slate);vertical-align:4px}.key .l.d::before{border-top-style:dotted;border-color:var(--was)}
+.up,.dn,.eq{font-weight:600;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}.up{color:var(--ok)}.dn{color:var(--bad)}.eq{color:var(--mute)}.up .ico,.dn .ico{width:14px;height:14px;stroke-width:2.6;margin:0 3px -2px 0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(48px,5.4vw,80px) clamp(28px,4.4vw,72px);padding-top:clamp(64px,8vw,112px)}.facts .w2{grid-column:span 2}.facts .w3{grid-column:1/-1}.facts section{display:grid;gap:18px;align-content:start}
+.ana h2{position:relative;justify-self:start;font-size:24px;cursor:help}.ana h2::after{content:attr(data-is);position:absolute;z-index:8;left:0;top:calc(100% + 8px);width:max-content;max-width:260px;padding:10px 14px;border-radius:14px;background:var(--ink);color:#fff;font-size:14px;font-weight:400;letter-spacing:0;line-height:1.4;text-wrap:wrap;visibility:hidden;opacity:0;transition:opacity .15s}.ana h2:hover::after,.ana h2:focus::after{visibility:visible;opacity:1}
+.bd td,.bd th{font-weight:400}.bd td{text-align:right;width:1%;white-space:nowrap;padding-left:16px}.bd .sum>*{font-weight:700}
+.hb{display:grid;gap:16px}.hb p{display:flex;justify-content:space-between;gap:12px}.hb p>span{white-space:nowrap;font-variant-numeric:tabular-nums}.hb p .up,.hb p .dn,.hb p .eq{margin-left:8px}.hb i{display:block;height:12px;min-width:12px;margin-top:7px;border-radius:6px;background:var(--slate)}
+.subs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 24px;margin-inline:-14px}.sub{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:20px;transition:background-color .2s}.sub:hover{background:var(--mist)}.sub>span:nth-child(2){flex:1}.sub>small{flex:none}.sub b{display:block;font-weight:600;font-size:17px;letter-spacing:-.015em}.sub small{display:block;color:var(--mute)}
+.coh{overflow-x:auto}.coh table{border-collapse:separate;border-spacing:3px;font-size:14px}.coh td,.coh th{padding:8px 2px;text-align:center;font-weight:500;border-radius:8px;white-space:nowrap}.coh th:first-child{text-align:left;padding-right:8px}.coh thead th{color:var(--mute)}
+
+/* sheet */
+dialog{border:0;color:var(--ink);background:#fff}#dlg{position:fixed;inset:12px 12px 12px auto;margin:0;width:min(560px,calc(100vw - 24px));height:auto;max-height:none;padding:28px;border-radius:32px;overflow-y:auto;overscroll-behavior:contain;translate:calc(100% + 24px) 0;transition:translate .55s var(--ease),display .55s allow-discrete,overlay .55s allow-discrete}#dlg[open]{translate:0}@starting-style{#dlg[open]{translate:calc(100% + 24px) 0}}
+dialog::backdrop{background:#14253800;transition:background-color .4s,display .4s allow-discrete,overlay .4s allow-discrete}dialog[open]::backdrop{background:#14253866}@starting-style{dialog[open]::backdrop{background:#14253800}}
+#dlg h2{font-size:36px}#dlg h3{font-size:19px;letter-spacing:-.02em}#dlg form,.wide{display:grid;gap:22px}.wide .st{display:inline-block;margin-top:8px}.wide .seg{justify-self:start}
+.two{display:grid;gap:20px}.box{background:var(--mist);border-radius:22px;padding:18px 20px;display:grid;gap:14px}.vis{display:flex;justify-content:space-between;align-items:center;gap:14px}.vis button,.say button{background:#fff;flex:none}.vis .Active{font-weight:600}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 26px;margin:0}dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}#dlg .two dd{font-weight:500}.clip{display:flex;align-items:center;gap:2px}.clip button,.cp button{width:36px;height:36px;margin:-7px 0;display:grid;place-items:center;color:var(--mute);flex:none}.cp button{margin:0}.clip button:hover,.cp button:hover{color:var(--ink)}.clip .ico,.cp .ico{width:17px;height:17px}.done .ico{stroke-width:3;color:var(--ok);animation:pop .4s var(--spring)}
+.mems{display:grid;gap:4px}.mem{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:6px 16px;border-radius:14px;background:#fff}.mem b{font-weight:600}.mem.now{background:var(--dusty)}button.mem:hover{background:var(--beige)}.pay{background:var(--gold);font-weight:600;font-size:14px;padding:3px 11px;border-radius:14px}
+.quick{display:flex;flex-wrap:wrap;gap:6px}.quick button{display:flex;align-items:center;gap:8px;height:40px;padding:0 15px;border-radius:20px;background:#fff;font-weight:500;font-size:15px}.quick .ico{width:17px;height:17px}.quick button:hover{background:var(--dusty)}.quick [aria-pressed=true]{background:var(--ink)!important;color:#fff}.say{display:grid;gap:14px;background:#fff;border-radius:18px;padding:16px 18px;justify-items:start}
+.pick{display:grid;grid-template-columns:1fr 1.4fr auto;gap:10px;align-items:end}.pick label{font-weight:600;font-size:14px}.pick select{width:100%;margin-top:6px;background-color:#fff}.log{display:grid;gap:16px}.log>div{display:flex;gap:14px;align-items:center}.log b,.log span{display:block}.log b{font-weight:600}
+#dlg .bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}.paper{border-radius:22px;background:var(--beige);padding:24px;display:grid;gap:20px}.brandline{display:flex;gap:14px;align-items:center}.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;position:sticky;bottom:-28px;margin:0 -28px -28px;padding:14px 28px 22px;background:#fffffff2;z-index:2}#said:empty,#nofile:empty,#wasaid:empty{display:none}
+.ask{display:grid;gap:2px}.ask label{font-weight:600}.ask input,.ask select{width:100%;min-height:50px;border:0;border-radius:16px;padding:0 16px;background-color:var(--mist)}.ask .cp,.ask select{margin-top:6px}.cp{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:4px;align-items:center}[aria-invalid=true]{outline:2px solid var(--bad)}.err{color:var(--bad);font-weight:600;font-size:14px;margin-top:4px}kbd{font:600 14px var(--sans);background:var(--mist);padding:2px 9px;border-radius:7px}
+
+/* search anywhere */
+#pal{margin:12vh auto auto;width:min(640px,calc(100vw - 32px));padding:0;border-radius:28px;overflow:hidden;box-shadow:0 40px 120px #0e1a2673;opacity:0;scale:.96;transition:opacity .2s,scale .4s var(--spring),display .2s allow-discrete,overlay .2s allow-discrete}#pal[open]{opacity:1;scale:1}@starting-style{#pal[open]{opacity:0;scale:.96}}
+#pal input{width:100%;height:76px;border:0;outline:0;padding:0 26px;font-size:26px;font-weight:600;letter-spacing:-.03em;background:none}#pal input::placeholder{color:#a9b3bd}#found{padding:0 10px 10px;max-height:56vh;overflow:auto}#found button{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:6px 16px;border-radius:18px}#found button b{font-weight:600;display:block}#found small{color:var(--mute)}#found .hot{background:var(--mist)}#found p{padding:6px 16px 18px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:28px;translate:-50% 0;z-index:40;width:max-content;max-width:calc(100% - 32px);min-height:54px;padding:7px 8px 7px 24px;border-radius:27px;display:flex;align-items:center;gap:16px;background:var(--ink);color:#fff;font-weight:600;animation:rise .5s var(--spring)}#toast button{height:40px;padding:0 18px;border-radius:20px;background:#ffffff24;color:#fff;font-weight:600}#toast button:hover{background:#ffffff3d}#toast span:last-child{padding-right:16px}
+
+@keyframes rise{from{opacity:0;translate:0 18px}}@keyframes pop{from{scale:.3}}@keyframes lift{from{opacity:.15;translate:0 70px}}
+@supports(animation-timeline:view()){.month .mh,.cal,#dayp,.money .big,.facts>section{animation:lift both var(--ease);animation-timeline:view();animation-range:entry 0% entry 55%}.facts>section{animation-range:entry 0% entry 30%}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.38s;animation-timing-function:var(--ease)}#bar{view-transition-name:bar}
+@media(max-width:1000px){.month{grid-template-columns:minmax(0,1fr)}#dayp{min-height:460px}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.subs{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:44px minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1.3fr)}.row>:nth-child(3),.row>.ico{display:none}}
+@media(max-width:1240px){#bar .end>.gold span{display:none}#bar .end>.gold{padding:0 13px}}
+@media(max-width:860px){#nav button{padding:0 12px;font-size:16px}#bar .logo{width:50px;height:50px}}
+@media(max-width:760px){#bar{grid-template-columns:auto 1fr auto;gap:8px}#nav{justify-self:center}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.day{padding:7px;font-size:12px}.day i{font-size:15px}.day span::before{display:none}.folk{grid-template-columns:minmax(0,1fr)}#hours span:nth-child(even){display:none}}
+@media(max-width:560px){.facts,.subs{grid-template-columns:minmax(0,1fr)}.facts .w2{grid-column:auto}.day span{display:none}.cal{grid-auto-rows:minmax(58px,1fr);gap:4px}.row{grid-template-columns:44px minmax(0,1.4fr) minmax(0,1fr)}.row>:nth-child(4){display:none}#bar{grid-template-columns:auto 1fr auto}#nav{justify-self:center}#bar .logo{width:36px;height:36px}#nav button{font-size:13.5px;padding:0 6px;height:42px}#nav i{height:42px}#bar{padding:0 12px;gap:4px}#bar .end{gap:3px}#bar .lang button{min-width:0;padding:0 8px;font-size:14px}#bar .lang [aria-pressed=true]{display:none}#bar .end>button{min-width:42px;height:42px;padding:0 9px}#bar .end>.gold{padding:0 9px}.pick{grid-template-columns:minmax(0,1fr)}#bar .end>[data-find]{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#dayp h3::first-letter,#calname::first-letter{text-transform:uppercase}
+#bar{column-gap:14px}
+@media(max-width:1330px){[lang="pt-BR"] #bar .end>.gold span{display:none}[lang="pt-BR"] #bar .end>.gold{padding:0 13px}}
+@media(max-width:460px){#bar{column-gap:4px}[lang="pt-BR"] #bar .end>.gold{padding:0 9px}}
+#bar{grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr)}
+@media(max-width:760px){#bar{grid-template-columns:auto 1fr auto}}
+@media(max-width:460px){#nav button{padding:0 5px;font-size:12.5px}#bar .logo{width:40px;height:40px}#bar .end>button{min-width:38px;padding:0 7px}#bar .end>.gold,[lang="pt-BR"] #bar .end>.gold{padding:0 7px}#bar .lang button{padding:0 6px}}
+@media(min-width:1340px){#lists button{font-size:25px}}
+
+.calm .one,.calm .ap,.calm .b i{animation:none!important}.sum{margin:-12px 0 16px;font-size:18px}.none{font-size:20px;padding:16px 0}
+#hi p{display:flex;flex-wrap:wrap;gap:4px 22px}.lg::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px;background:var(--gold2)}.lg.v::before{background:#fff}
+.mf{grid-column:1}
+#plot{display:flex;gap:clamp(4px,.7vw,10px);align-items:stretch}#plot .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;color:#a9b8c8;font-size:14px;text-align:center;border-radius:14px}#plot .b i{display:block;border-radius:14px;background:#5d7894;transform-origin:50% 100%;transition:background-color .2s,height .7s var(--ease);animation:grow .9s calc(var(--i)*35ms) var(--spring) backwards}#plot .b:last-child i{background:var(--gold)}#plot:hover .b i,#plot:focus-within .b i{background:#4a627c}#plot .b.hot i,#plot:hover .b.hot i,#plot:focus-within .b.hot i{background:var(--gold)}#plot .b.hot{color:#fff}#plot .b span{line-height:20px;white-space:nowrap}
+@keyframes grow{from{transform:scaleY(0)}}
+@media(max-width:760px){#plot .b:nth-child(odd) span{visibility:hidden}}
+@media(max-width:760px){body:not(.out) .prev{position:static;width:fit-content;margin:0 0 24px 20px}.tabs2 sup{font-size:13px}.day{font-size:13px}}
+@media(max-width:560px){#main #q{font-size:28px}}
+@media(max-width:460px){#bar .logo{display:none}#bar{grid-template-columns:1fr auto}#nav{justify-self:start}#nav button{font-size:13.5px;padding:0 6px}.day{padding:6px 4px;letter-spacing:-.02em}}
+</style>
+</head>
+<body class="out">
+<svg hidden><defs>
+<symbol id="i-overview" viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-analytics" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></symbol>
+<symbol id="i-rise" viewBox="0 0 24 24"><path d="M6 18L18 6M8 6h10v10"/></symbol><symbol id="i-fall" viewBox="0 0 24 24"><path d="M6 6l12 12M18 8v10H8"/></symbol>
+<symbol id="i-patients" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6.500 7-6.500s7 2.500 7 6.500M16 4.300a4 4 0 0 1 0 7.400M18.500 15c2.200.9 3.500 2.900 3.500 6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.500l5.500 5.500L20 7"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/><path d="M9.300 9.300a2.800 2.800 0 1 1 4.200 2.400c-1 .6-1.500 1.100-1.500 2.300M12 17.200v.1"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M10 3H4v18h6M15 7l5 5-5 5M20 12H9"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="7"/><path d="M16 16l5 5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M1.500 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.500 1.800a12 12 0 0 0 5.700 5.700L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6.500l9 7 9-7"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M6.500 10l5.500 5.500 5.500-5.500M4 20.500h16"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M3.500 20.500l1.300-4.400A8.800 8.800 0 1 1 8 19.300zM9 8.500c-.6 3 3 6.600 6 6.200l.8-1.700-2-1-1 .9c-1-.5-1.700-1.200-2.200-2.200l.9-1-1-2z"/></symbol>
+</defs></svg>
+<header id="bar">
+  <img class="logo" src="assets/oat-logo.svg" width="60" height="60" alt="O.A.T Health Clinic">
+  <nav id="nav" aria-label="Main"></nav>
+  <div class="end"><button data-find aria-label="Find a patient"><svg class="ico"><use href="#i-search"/></svg><span id="cmdk"></span></button><div class="lang " role="group" aria-label="Language"><button data-lang="en" lang="en" data-raw aria-label="English" aria-pressed="true">EN</button><button data-lang="pt" lang="pt-BR" data-raw aria-label="Português" aria-pressed="false">PT</button></div><button class="gold" data-new aria-label="Register patient"><svg class="ico"><use href="#i-plus"/></svg><span>Register patient</span></button><button popovertarget="me" aria-label="Your account"><svg class="ico"><use href="#i-patients"/></svg></button></div>
+</header>
+<div id="me" popover><p><b>Front desk</b><br><span class="mute">Signed in</span></p><button id="help"><svg class="ico"><use href="#i-help"/></svg>Help</button><button id="out"><svg class="ico"><use href="#i-out"/></svg>Sign out</button></div>
+<section id="stage" aria-label="Today">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div id="hours" aria-hidden="true"></div>
+  <div id="hi"></div>
+  <div id="spots" role="group" aria-label="Today's visits by time"></div>
+  <div id="visit" hidden></div>
+  <div id="login">
+    <div class="lang corner" role="group" aria-label="Language"><button data-lang="en" lang="en" data-raw aria-label="English" aria-pressed="true">EN</button><button data-lang="pt" lang="pt-BR" data-raw aria-label="Português" aria-pressed="false">PT</button></div>
+    <img class="logo" src="assets/oat-logo.svg" width="176" height="176" alt="O.A.T Health Clinic">
+    <div><h1 id="hello"></h1><p id="doorsay">Demo with made-up patients. Just press Sign in, and don't enter a real password.</p></div>
+    <form id="signin" autocomplete="off">
+      <div class="pair"><div><label for="email">Email</label><input id="email" type="email" value="frontdesk@clinic.example" required></div><div><label for="pw">Password</label><input id="pw" type="password" value="demo-only" required autocomplete="off"><button type="button" id="eye" aria-label="Show password" aria-pressed="false"><svg class="ico"><use href="#i-eye"/></svg></button></div></div>
+      <button class="main">Sign in</button>
+    </form>
+    <form id="phone" autocomplete="off" hidden>
+      <div class="pair"><label for="code">6-digit code</label><input id="code" inputmode="numeric" autocomplete="off" maxlength="7"></div>
+      <p id="phoneerr" role="alert" hidden>Type 6 numbers. Any 6 will do.</p>
+      <button class="main">Continue</button><button type="button" class="link" id="restart">Start over</button>
+    </form>
+  </div>
+</section>
+<main id="main" tabindex="-1"></main>
+<dialog id="dlg"></dialog>
+<dialog id="pal" aria-label="Find a patient"><input id="pq" type="text" placeholder="Find a patient" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="found" aria-label="Name, phone number or eCW ID"><div id="found" role="listbox"></div></dialog>
+<p class="prev">Preview, made-up patients and numbers</p>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+let lang='pt';try{lang=(localStorage.getItem('oat-admin-lang')||localStorage.getItem('oat-show-lang'))==='en'?'en':'pt'}catch{}
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),ico=n=>`<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const DAY=864e5,now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),fmt=(d,o={month:'short',day:'numeric'})=>new Date(d).toLocaleDateString(lang==='pt'?'pt-BR':'en-US',o),usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+const plans={Individual:79,Couple:139,Family:199},label={Active:'Active',Waiting:'Waiting for approval',Failed:'Payment failed',Left:'Left'};
+// Made-up patients. "ago" is how many days ago each one joined.
+const first='Maria João Ana Carlos Lúcia Pedro Beatriz Rafael Helena Marcos Sofia Paulo Teresa Bruno Camila Antônio'.split(' '),last='Oliveira Santos Ferreira Almeida Ribeiro Carvalho Gomes Martins Barbosa Rocha Dias Moreira'.split(' ');
+const ago=[352,338,325,311,300,287,279,262,251,243,229,221,214,200,192,185,171,166,158,149,140,133,127,118,111,104,97,92,85,78,73,66,61,55,50,45,41,36,31,27,22,20,16,13,13,8,5,5,2,1,0];
+const mail=n=>n.normalize('NFD').replace(/[^A-Za-z ]/g,'').toLowerCase().replace(' ','.')+'@mail.example',ecw=i=>String(20418+i*37);
+// "used" counts in-person visits since joining. The first FREE cost nothing, later ones are discounted. "virt" is this month's virtual visit.
+const FREE=2,visits=(i,n)=>({used:n<10?0:n<60?i%3:i%4,virt:n>4&&i%3===1});
+const seed=ago.map((n,i)=>{const name=`${first[(i*5+2)%16]} ${last[(i*7+Math.floor(i/16))%12]}`,status=n<2?'Waiting':i===30?'Failed':'Active';
+ return{id:i+1,name,plan:['Individual','Family','Couple','Individual','Individual'][i%5],status,joined:+add(today,-n),phone:`+1 (555) 555-0${100+i}`,email:mail(name),log:[],ecw:ecw(i),payer:0,role:'Adult',...visits(i,n)}});
+// People who share a Couple or Family plan. The primary payer is the person who signed up, and only they are charged.
+const mates='Renata Fábio Patrícia Diego Cláudia André Vanessa Rodrigo Simone Eduardo Luciana Felipe Adriana Gustavo Mônica Leandro Débora Vinícius Elaine Sérgio'.split(' '),kids='Lucas Júlia Miguel Alice Davi Laura Enzo Manuela Theo Clara Gabriel Isabela Heitor Lívia Caio Nina Tomás Yara Igor Elis'.split(' ');
+let kn=0;seed.filter(p=>p.plan!=='Individual').forEach((p,g)=>{p.payer=p.id;const join=(f,role)=>{const i=seed.length,name=`${f} ${p.name.split(' ')[1]}`;seed.push({...p,id:i+1,name,role,ecw:ecw(i),log:[],...visits(i,ago[p.id-1]),...(role==='Adult'?{phone:`+1 (555) 555-0${151+g}`,email:mail(name)}:{})})};
+ join(mates[g],'Adult');if(p.plan==='Family')for(let k=[2,1,3,2,1,3,2,3,2,1][g/2|0];k--;)join(kids[kn++],'Child')});
+// Made-up members who left: name, plan, days ago they joined, days ago they left.
+[['Roberto Nunes','Individual',330,210],['Sandra Lopes','Couple',290,170],['Cristina Pinto','Individual',240,150],['Márcio Freitas','Individual',205,115],['Denise Cardoso','Individual',175,80],['Flávio Teixeira','Individual',130,47],['Rosana Moura','Individual',98,33],['Hugo Batista','Individual',88,12]].forEach(([name,plan,a,b])=>{
+ const put=(name,payer)=>{const i=seed.length,id=i+1;seed.push({id,name,plan,status:'Left',joined:+add(today,-a),left:+add(today,-b),phone:`+1 (555) 555-0${100+i-seed.filter(p=>p.role==='Child').length}`,email:mail(name),log:[],ecw:ecw(i),payer:payer===undefined?(plan==='Couple'?id:0):payer,role:'Adult',used:i%3,virt:false});return id};
+ const id=put(name);if(plan==='Couple')put(`Jorge ${name.split(' ')[1]}`,id)});
+seed.forEach(p=>{p.u0=p.used;p.v0=p.virt});
+// Made-up visits for today and WhatsApp messages with no answer yet. Real ones would come from eClinicalWorks and WhatsApp.
+const act=seed.filter(p=>p.status==='Active'),free1=act.filter(p=>!p.virt);
+// The clinic's other patients: they have appointments but no plan, so they have no card here and don't count in Analytics.
+const guests=Array.from({length:96},(_,k)=>({id:'g'+k,guest:true,name:`${'Aline Breno Cíntia Danilo Evelyn Fabiana Gilberto Heloísa Ivan Jéssica Kelly Leonardo Marina Nelson Olívia Priscila Raquel Samuel Tatiana Wagner'.split(' ')[k%20]} ${'Nogueira Pires Campos Monteiro Duarte Farias'.split(' ')[(k%20+(k/20|0))%6]}`,ecw:String(24200+k*29),phone:`+1 (555) 555-0${200+k}`}));
+const mins=t=>{const[,h,m,x]=t.match(/(\d+):(\d+) (.)/);return h%12*60+ +m+(x==='P'?720:0)};
+const day=[['9:00 AM',act[6]],['9:45 AM',act[13]],['10:30 AM',free1[20],1],['11:15 AM',act[3]],['1:15 PM',act[22]],['2:30 PM',free1[29],1],['3:45 PM',act[37]],['4:30 PM',act[30]],
+ ...'8:00 AM,8:30 AM,9:15 AM,10:00 AM,10:45 AM,11:30 AM,1:00 PM,1:45 PM,2:15 PM,3:00 PM,3:30 PM,4:15 PM'.split(',').map((at,i)=>[at,guests[(i*11+5)%96],i%4===2])].map(([at,p,v])=>({at,id:p.id,v:!!v,done:false})).sort((a,b)=>mins(a.at)-mins(b.at));
+const wait=[[act[9],'25 minutes'],[act[17],'2 hours'],[act[25],'3 hours'],[act[41],'since yesterday'],[act[11],'since yesterday']].map(([p,t])=>({id:p.id,t}));
+let st={day,wait,in:false,view:'Overview',pts:seed,q:'',f:'',metric:'income',range:'Monthly',table:false,cal:0,span:'month',cmp:'prev',tables:false};
+
+// Each member pays when they join and every 30 days after that.
+const isPayer=p=>!p.payer||p.payer===p.id,group=p=>p.payer?st.pts.filter(x=>x.payer===p.payer):[p];
+const pays=p=>{const o=[];if(p.status==='Waiting'||!isPayer(p))return o;for(let d=new Date(p.joined);d<=today&&!(p.left&&d>=p.left);d=add(d,30))o.push(d);if(p.status==='Failed')o.pop();return o};
+const next=p=>{if(p.status==='Waiting')return'After approval';if(p.left)return'None';let d=new Date(p.joined);while(d<=today)d=add(d,30);return p.status==='Failed'?`Was due ${fmt(add(d,-30))}`:fmt(d)};
+const by=s=>st.pts.filter(p=>p.status===s),get=i=>st.pts.find(p=>p.id==i)||guests.find(p=>p.id===i),stat=p=>`<span class="st ${p.status}">${label[p.status]}</span>`;
+let tt;const hush=()=>{$('toast').hidden=true;undo=null};let undo=null;
+const toast=(m,u)=>{undo=u||null;$('toast').innerHTML=`<span>${esc(m)}</span>`+(u?'<button data-undo>Undo</button>':'');$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(hush,u?9000:4500)};
+
+const buckets=()=>{const m=st.range==='Monthly',o=[];for(let k=11;k>=0;k--){let a,b;if(m){a=new Date(today.getFullYear(),today.getMonth()-k,1);b=new Date(today.getFullYear(),today.getMonth()-k+1,1)}else{a=add(today,-today.getDay()-7*k);b=add(a,7)}
+  o.push({a,b,v:0,tick:m?fmt(a,{month:'short'}):fmt(a),name:m?fmt(a,{month:'long',year:'numeric'}):`${fmt(a)} to ${fmt(add(b,-1))}`,now:!k})}
+ const put=(d,v)=>{const x=o.find(x=>d>=x.a&&d<x.b);if(x)x.v+=v};
+ st.pts.forEach(p=>st.metric==='income'?pays(p).forEach(d=>put(d,plans[p.plan])):put(new Date(p.joined),1));return o};
+const show1=v=>st.metric==='income'?usd(v):String(v);
+// The appointments calendar. Past visits by members are the same ones Analytics counts. The rest are made up from the clinic's other patients. Real ones would come from eClinicalWorks.
+const visitsOn=()=>{const m={};st.pts.forEach(p=>seen(p).sort((a,b)=>a.t-b.t).forEach((x,i)=>(m[x.t]||=[]).push({p,v:x.k===2,first:!i})));return m};
+const booked=(d,past)=>{const t=+d,n=Math.round(t/DAY),g=d.getDay(),md=`${d.getMonth()+1}/${d.getDate()}`,ahead=Math.round((t-today)/DAY),mix=(n*2654435761>>>0)%997;
+ if(t===+today)return st.day.map(x=>({p:get(x.id),v:x.v,at:x.at}));if(!(g%6)||md==='12/25'||md==='1/1')return[];
+ const full=md==='12/24'||md==='12/31'?5:ahead>0?Math.max(2,21-ahead)+mix%3:mix%6?18+mix%8:11+mix%4,own=ahead<0?(past[t]||[]):Array.from({length:Math.ceil(full/6)},(_,i)=>({p:act[(n*5+i*17)%act.length],v:(n+i)%3===0})).filter((x,i,l)=>l.findIndex(y=>y.p===x.p)===i);
+ const rest=Array.from({length:Math.max(0,full-own.length)},(_,i)=>({p:guests[(n*13+i*7)%96],v:(n+i)%5===0}));
+ return[...own,...rest].sort((a,b)=>(a.p.ecw*47+n)%101-(b.p.ecw*47+n)%101).map((x,i,l)=>({...x,at:slot(Math.floor((i+n%3/3)*32/l.length))}))};
+// Made-up times: every 15 minutes, 8 to 12 and 1 to 5.
+const slot=i=>{const m=(i<16?480:540)+i*15,h=m/60|0;return`${h%12||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`};
+const level=c=>c<10?1:c<15?2:c<19?3:c<22?4:c<25?5:6,brief=n=>esc(n.replace(/ (\S)\S*$/,' $1.')),kind=x=>x.v?'Virtual':'Person';
+// Analytics. Everything is worked out from the made-up patients, so it always matches the other tabs.
+const spans={d7:'Last 7 days',d30:'Last 30 days',month:'This month',weeks:'Last 12 weeks',year:'Last 12 months'},T=add(today,1),Y=today.getFullYear(),M=today.getMonth();
+const period=()=>{const n={d7:7,d30:30,weeks:84}[st.span],R=n?{a:add(T,-n),b:T,pa:add(T,-2*n),pb:add(T,-n)}:st.span==='month'?{a:new Date(Y,M,1),b:T,pa:new Date(Y,M-1,1),pb:new Date(Y,M-1,Math.min(today.getDate(),new Date(Y,M,0).getDate())+1)}:{a:new Date(Y,M-11,1),b:T};
+ return st.cmp==='none'?{a:R.a,b:R.b}:R};
+const cuts=(a,b)=>{const o=[],y=st.span==='year',wk=st.span==='weeks';for(let d=a;d<b;){const e=y?new Date(d.getFullYear(),d.getMonth()+1,1):add(d,wk?7:1);
+ o.push({a:d,b:e<b?e:b,tick:y?fmt(d,{month:'short'}):fmt(d),name:y?fmt(d,{month:'long',year:'numeric'}):wk?`${fmt(d)} to ${fmt(add(e,-1))}`:fmt(d,{weekday:'short',month:'short',day:'numeric'})});d=e}return o};
+// A visit date that isn't on a weekend and isn't before "min".
+const workday=(d,min)=>{const g=d.getDay(),x=g%6?d:add(d,g?-1:1);return Math.min(+today,+(x>=min?x:add(d,2)))};
+const kinds=['Free in person','Discounted in person','Virtual'];
+const seen=p=>{if(p.status==='Waiting')return[];const o=[],from=new Date(p.joined),end=p.left||+today,len=Math.round((end-p.joined)/DAY),m1=new Date(Y,M,1);
+ for(let k=0;k<p.used;k++)o.push({t:k<p.u0?workday(add(from,Math.max(0,Math.min(len,Math.round(len*(k+1)/(p.u0+1))+p.id%7-3))),from):+today,k:k<FREE?0:1});
+ for(let m=new Date(from.getFullYear(),from.getMonth()+1,1);m<m1&&+m<end;m=new Date(m.getFullYear(),m.getMonth()+1,1))if((p.id*3+m.getMonth())%5<2){const t=workday(add(m,p.id*7%26),m);if(t<=end)o.push({t,k:2})}
+ if(p.virt)o.push({t:p.v0?workday(new Date(Math.max(from,add(m1,p.id*5%today.getDate()))),from>m1?from:m1):+today,k:2});return o};
+const stats=()=>{const paid=st.pts.flatMap(p=>pays(p).map((d,i)=>({t:+d,p,v:plans[p.plan],first:!i}))),all=st.pts.flatMap(p=>seen(p).map(x=>({...x,p}))),inn=(t,a,b)=>t>=a&&t<b,sum=l=>l.reduce((n,x)=>n+x.v,0);
+ // Someone counts as active until they leave, or until the day their payment failed.
+ const ends=p=>p.left||(p.status==='Failed'?+add(dueOn(p),-30):Infinity),alive=t=>st.pts.filter(p=>p.status!=='Waiting'&&p.joined<t&&ends(p)>=t);
+ return{alive,paid:(a,b)=>paid.filter(x=>inn(x.t,a,b)),income:(a,b)=>sum(paid.filter(x=>inn(x.t,a,b))),fresh:(a,b)=>st.pts.filter(p=>inn(p.joined,a,b)).length,gone:(a,b)=>st.pts.filter(p=>p.left&&inn(p.left,a,b)).length,visits:(a,b)=>all.filter(x=>inn(x.t,a,b)),
+  stayed(a,b){const out=this.gone(a,b),base=st.pts.filter(p=>p.status!=='Waiting'&&p.joined<b&&(!p.left||p.left>=a)).length;return base?Math.round(100*(1-out/base)):null}}};
+// Change from the earlier period. "flip" is for numbers where going up is bad.
+const delta=(c,p,flip)=>{if(p===undefined||p===null||c===null)return'';if(c===p)return'<span class="eq">No change</span>';if(!p)return'<span class="eq">New</span>';const up=c>p;return`<span class="${up!==!!flip?'up':'dn'}">${ico(up?'rise':'fall')}<span class="sr">${up?'Up':'Down'} </span>${Math.round(100*Math.abs(c-p)/p)}%</span>`};
+const hbars=(l,none)=>{const m=Math.max(...l.map(x=>x[1]));return m?`<div class="hb">${l.map(([n,v,t,d=''])=>`<div><p>${n}<span><b>${t}</b>${d}</span></p><i style="width:${100*v/m}%"></i></div>`).join('')}</div>`:`<p>${none}</p>`};
+const path=(l,x,y)=>'M'+l.map((v,i)=>`${x(i)} ${y(v)}`).join('L');
+const spark=B=>{const now=B.map(x=>x.v),old=B.filter(x=>x.was!==undefined).map(x=>x.was),all=[...now,...old],hi=Math.max(...all,1),lo=Math.min(...all),x=i=>B.length>1?100*i/(B.length-1):50,y=v=>40-36*(v-lo)/(hi-lo||1);return`<svg class="spark" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true">${old.length?`<path class="was" d="${path(old,x,y)}"/>`:''}<path d="${path(now,x,y)}"/></svg>`};
+// One graph: a line with the earlier period dotted behind it, or columns up and down ("w" goes down). The same rows can show as a table.
+const graph=(id,B,{f=String,cols})=>{const el=$(id),two=B[0].w!==undefined,old=B.some(x=>x.was!==undefined),last=B.length-1;
+ if(st.tables){el.classList.add('tb');el.tabIndex=0;el.innerHTML=`<table><thead><tr>${[...cols,...(old?['Before']:[])].map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${[...B].reverse().map(x=>`<tr><td>${x.name}</td><td>${f(x.v)}</td>${two?`<td>${x.w}</td>`:''}${old?`<td>${x.was===undefined?'':f(x.was)}</td>`:''}</tr>`).join('')}</tbody></table>`;return}
+ const W=el.clientWidth,H=el.clientHeight,hi=Math.max(...B.map(x=>Math.max(x.v,x.was||0))),lo=two?Math.max(...B.map(x=>x.w)):0;if(!hi&&!lo){el.innerHTML='<p>Nothing in this time yet.</p>';return}
+ const raw=(hi+lo)/3,p10=10**Math.floor(Math.log10(raw)),step=Math.max(1,[1,2,5,10].find(k=>k*p10>=raw)*p10),top=Math.ceil(hi/step)*step,low=-Math.ceil(lo/step)*step,L=f(top).length*8.5+12,tp=12,bt=28,y=v=>tp+(H-tp-bt)*(top-v)/(top-low),sl=(W-L-16)/B.length,bw=Math.min(20,sl*.62),every=Math.ceil((st.span==='year'?38:62)/sl),cx=i=>L+sl*(i+.5);
+ let g='';for(let v=low;v<=top;v+=step)g+=`<path d="M${L} ${y(v)}H${W}" stroke="${v||!two?'var(--grid)':'var(--mute)'}"/><text x="${L-10}" y="${y(v)+5}" text-anchor="end">${f(Math.abs(v))}</text>`;
+ const col=(i,v,up,c)=>{const h=Math.abs(y(v)-y(0)),q=Math.min(3,h),x0=cx(i)-bw/2,d=up?-1:1;return v?`<path pointer-events="none" d="M${x0} ${y(0)}v${d*(h-q)}q0 ${d*q} ${q} ${d*q}h${bw-2*q}q${q} 0 ${q} ${-d*q}v${-d*(h-q)}z" fill="${c}"/>`:''};
+ if(!two)g+=(old?`<path class="was" fill="none" d="${path(B.filter(x=>x.was!==undefined).map(x=>x.was),cx,y)}"/>`:'')+`<path class="ln" d="${path(B.map(x=>x.v),cx,y)}"/>`;
+ const say=x=>two?`${x.v} joined, ${x.w} left`:f(x.v);
+ B.forEach((x,i)=>{g+=`<rect class="hit col" data-i="${i}" tabindex="0" role="img" aria-label="${x.name}: ${say(x)}${x.was===undefined?'':`. ${x.then}: ${f(x.was)}`}" x="${cx(i)-sl/2}" y="${tp}" width="${sl}" height="${H-tp-bt}"/>`+(two?col(i,x.v,true,'var(--slate)')+col(i,-x.w,false,'var(--gold)'):`<circle class="dot${last?'':' one'}" pointer-events="none" cx="${cx(i)}" cy="${y(x.v)}" r="5" fill="var(--slate)" stroke="var(--card)" stroke-width="2"/>`);
+  if((last-i)%every===0)g+=`<text x="${cx(i)}" y="${H-6}" text-anchor="middle">${x.tick}</text>`});
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}</svg><div class="tip" hidden></div>`;const t=el.lastChild;
+ el.onpointerover=el.onfocusin=e=>{const i=e.target.dataset?.i;if(i===undefined)return;const x=B[i];t.innerHTML=`<b>${say(x)}</b>${x.name}${x.was===undefined?'':`<br>${x.then}: ${f(x.was)}`}`;t.hidden=false;const h=t.offsetWidth/2;t.style.left=Math.max(h,Math.min(W-h,cx(+i)))+'px';t.style.top=Math.max(t.offsetHeight-30,y(Math.max(x.v,x.was||0))-12)+'px'};
+ el.onpointerleave=el.onfocusout=()=>t.hidden=true};
+// The rows behind every graph and trend line, one per day, week or month.
+const series=(S,R)=>{const C=cuts(R.a,R.b),P=R.pa?cuts(R.pa,R.pb):[],make=fn=>C.map((c,i)=>({...c,v:fn(c.a,c.b),...(P[i]?{was:fn(P[i].a,P[i].b),then:P[i].name}:{})}));
+ return{income:make(S.income),members:make((a,b)=>S.alive(b).length),fresh:make(S.fresh),visits:make((a,b)=>S.visits(a,b).length),moves:C.map(c=>({...c,v:S.fresh(c.a,c.b),w:S.gone(c.a,c.b)}))}};
+const graphs=()=>{const B=series(stats(),period()),one=st.span==='weeks'?'Week':st.span==='year'?'Month':'Day';w=$('main').clientWidth;
+ const kn={income:'Income',members:'Members',fresh:'New patients',visits:'Visits'};graph('g-hero',B[st.kpi],{f:st.kpi==='income'?usd:String,cols:[one,kn[st.kpi]]});graph('g-moves',B.moves,{cols:[one,'Joined','Left']})};
+// Of everyone who joined in a month, how many were still members at the end of each month after.
+const cohorts=()=>{const o=[];for(let k=11;k>=0;k--){const a=new Date(Y,M-k,1),b=new Date(Y,M-k+1,1),l=st.pts.filter(p=>p.status!=='Waiting'&&p.joined>=a&&p.joined<b);if(!l.length)continue;
+ o.push({name:fmt(a,{month:'short',year:'numeric'}),n:l.length,c:Array.from({length:k+1},(_,i)=>{const e=Math.min(+T,+new Date(Y,M-k+i+1,1));return Math.round(100*l.filter(p=>!p.left||p.left>=e).length/l.length)})})}return o};
+const shade=v=>{const t=Math.max(0,Math.min(1,(v-50)/50)),m=(a,b)=>Math.round(a+(b-a)*t);return`background:rgb(${m(227,61)},${m(234,85)},${m(240,112)});color:${t>.5?'#fff':'var(--ink)'}`};
+
+const seg=(k,o)=>`<div class="seg" role="group">${o.map(([v,t])=>`<button data-seg="${k}" data-v="${v}" aria-pressed="${st[k]===v}">${t}</button>`).join('')}</div>`;
+// ---- Screens ----
+const still=matchMedia('(prefers-reduced-motion:reduce)'),mono=p=>`<span class="mono ${p.guest?'guest':p.plan}" aria-hidden="true">${esc(p.name.split(' ').map(x=>x[0]).join('').slice(0,2))}</span>`;
+Object.assign(st,{list:'wait',all:false,sel:+today,kpi:'income'});
+const needs=()=>[...by('Waiting'),...by('Failed')].filter(isPayer);
+const lists=()=>{const mon=fmt(today,{month:'long'}),one=(p,sub,btn,lead=mono(p))=>`${lead}<div>${p.guest?`<b class="nm">${esc(p.name)}</b>`:`<button class="nm" data-open="${p.id}">${esc(p.name)}</button>`}<p>${sub}</p></div>${btn}`,act=(k,id,t)=>`<button class="do" data-${k}="${id}">${t}</button>`;
+ const due=st.pts.filter(p=>p.status==='Active'&&isPayer(p)&&dueOn(p)<=add(today,7)).sort((a,b)=>dueOn(a)-dueOn(b)),booked=st.day.filter(v=>v.v&&!v.done).map(v=>v.id),left=st.pts.filter(p=>p.status==='Active'&&!p.virt&&!booked.includes(p.id)).sort((a,b)=>a.joined-b.joined);
+ return{wait:['Waiting for a reply',st.wait.map(w=>one(get(w.id),`WhatsApp, waiting ${w.t}`,act('reply',w.id,'Reply'))),'Every message has an answer.'],
+ todo:['Needs attention',needs().map(p=>one(p,stat(p),p.status==='Waiting'?act('ok',p.id,'Approve'):act('remind',p.id,'Remind'))),'Nothing is waiting for you.'],
+ day:['Today\'s visits',st.day.map(v=>{const p=get(v.id);return one(p,cost(v,p),v.done?`<span class="did">${ico('check')}Done</span>`:act('done',v.at,'Mark done'),`<b class="at">${v.at}</b>`)}),'No visits today.'],
+ due:['Payments due this week',due.map(p=>one(p,`${usd(plans[p.plan])} on ${fmt(dueOn(p))}`,act('remind',p.id,'Remind'))),'Nothing is due in the next 7 days.',`${usd(due.reduce((t,p)=>t+plans[p.plan],0))} in total.`],
+ virt:['Virtual visits not used',left.map(p=>one(p,`${p.plan} plan, free until the end of ${mon}`,act('offer',p.id,'Offer'))),'Everyone has used theirs this month.']}};
+const cost=(v,p)=>v.v?'Virtual visit':`In person, ${p.guest?'not on a plan':v.done?v.cost:p.used<FREE?'free visit':'discounted'}`;
+const folk=()=>{const L=lists(),[t,l,none,sum]=L[st.list],cap=10;
+ $('lists').innerHTML=Object.entries(L).map(([k,x])=>`<button data-list="${k}" aria-pressed="${k===st.list}">${x[0]}<sup>${x[1].length}</sup></button>`).join('');
+ $('folk').innerHTML=(sum&&l.length?`<p class="mute sum">${sum}</p>`:'')+(l.length?`<div class="folk">${(st.all?l:l.slice(0,cap)).map((h,i)=>`<div class="one" style="--i:${Math.min(i,12)}">${h}</div>`).join('')}</div>`:`<p class="none">${none}</p>`)+(l.length>cap?`<button class="btn more" data-all>${st.all?'Show fewer':`Show all ${l.length}`}</button>`:'')};
+const views={
+Overview:()=>`<h2 class="sr">What needs doing</h2><section class="w people"><div class="tabs2" id="lists" role="group" aria-label="Lists"></div><div id="folk"></div></section>
+ <section class="w month"><div class="mh"><h2 id="calname"></h2><div class="turn"><button class="round" data-cal="-1" aria-label="Previous month">${ico('prev')}</button><button class="round" id="calnext" data-cal="1" aria-label="Next month">${ico('next')}</button></div></div>
+ <div class="cal" id="cal"></div><aside id="dayp" aria-live="polite"></aside><div class="mf"><span class="k">In person</span><span class="k v">Virtual</span><span id="caltot"></span></div></section>
+ <section class="w money" aria-label="Income and new patients"><div class="bar">${seg('metric',[['income','Income'],['patients','New patients']])}${seg('range',[['Weekly','Weekly'],['Monthly','Monthly']])}</div>
+ <b class="big" id="big"></b><p id="now"></p><div id="plot"></div><div id="table" tabindex="0" hidden></div><button class="link" data-table>${st.table?'Show as graph':'Show as table'}</button></section>`,
+Patients:()=>`<h1 class="sr">Patients</h1><section class="w"><div class="find"><input id="q" type="search" placeholder="Find a patient" autocomplete="off" spellcheck="false" aria-label="Name, phone number or eCW ID" value="${esc(st.q)}"><button id="clear" class="btn" data-clear ${st.q?'':'hidden'}>Clear</button></div>
+ <div class="filt"><div class="seg" role="group" aria-label="Filter by status">${[['','All'],...Object.entries(label)].map(([k,t])=>`<button data-seg="f" data-v="${k}" aria-pressed="${st.f===k}">${t} ${k?by(k).length:st.pts.length}</button>`).join('')}</div><p id="count" role="status"></p></div><div id="rows"></div></section>`};
+
+// ---- Money graph. Moving along it changes the big number. ----
+const chart=()=>{const B=buckets(),el=$('plot'),unit=st.range==='Monthly'?'month':'week',inc=st.metric==='income',last=B.length-1;
+ const say=i=>{const x=B[i],d=i?x.v-B[i-1].v:0;$('big').textContent=show1(x.v);$('now').textContent=i===last?`${inc?'in memberships':x.v===1?'new patient':'new patients'} this ${unit} so far. Last ${unit} was ${show1(B[last-1].v)}.`:`${inc?'in memberships':x.v===1?'new patient':'new patients'}, ${x.name}.`;el.querySelectorAll('.b').forEach((b,k)=>b.classList.toggle('hot',k===i))};
+ $('table').innerHTML=`<table><thead><tr><th>${st.range==='Monthly'?'Month':'Week'}</th><th>${inc?'Membership income':'New patients'}</th></tr></thead><tbody>${[...B].reverse().map(x=>`<tr><td>${x.name}${x.now?' (so far)':''}</td><td>${show1(x.v)}</td></tr>`).join('')}</tbody></table>`;
+ el.hidden=st.table;$('table').hidden=!st.table;const max=Math.max(...B.map(x=>x.v),1);
+ el.innerHTML=B.map((x,i)=>`<button class="b" data-i="${i}" aria-label="${x.name}${x.now?', so far':''}: ${show1(x.v)}"><i style="height:${x.v?Math.max(2.5,100*x.v/max):0}%;--i:${i}"></i><span>${x.tick}</span></button>`).join('');say(last);
+ const pick=e=>{const b=e.target.closest?.('.b');if(b)say(+b.dataset.i)};el.onpointerover=el.onfocusin=pick;el.onpointerleave=el.onfocusout=()=>say(last)};
+
+// ---- Month. Pausing on a day shows it in the panel beside the calendar, so nothing ever covers another day. ----
+const K=[0,.03,.13,.25,.38,.76,.98];
+const calendar=()=>{const m=new Date(today.getFullYear(),today.getMonth()+st.cal,1),n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),lead=m.getDay(),past=visitsOn();let h='',tot=0,virt=0;
+ 'Su Mo Tu We Th Fr Sa'.split(' ').forEach(d=>h+=`<span class="dow">${d}</span>`);h+='<span></span>'.repeat(lead);
+ for(let d=1;d<=n;d++){const t=new Date(m.getFullYear(),m.getMonth(),d),l=booked(t,past),N=l.length,L=level(N),c=`${+t===+today?' today':''}${+t===st.sel?' sel':''}`;tot+=N;virt+=l.filter(x=>x.v).length;
+  h+=N?`<button class="day has${L>4?' dk':''}${c}" style="--k:${K[L]}" data-day="${+t}" aria-pressed="${+t===st.sel}" aria-label="${fmt(t,{month:'long',day:'numeric'})}, ${N} appointment${N===1?'':'s'}"><i>${d}</i>${l.slice(0,2).map(x=>`<span${x.v?' class="v"':''}>${brief(x.p.name)}</span>`).join('')}${N>2?`<em>+${N-2} More</em>`:''}</button>`:`<div class="day${c}"><i>${d}</i></div>`}
+ $('cal').innerHTML=h;$('calname').innerHTML=`${fmt(m,{month:'long'})} <span>${m.getFullYear()}</span>`;$('caltot').textContent=`${tot} appointments. Darker days are busier.`;$('calnext').disabled=st.cal>=1};
+const dayPanel=(dir=0)=>{const t=new Date(st.sel),l=booked(t,visitsOn()).sort((a,b)=>mins(a.at)-mins(b.at)),N=l.length,box=$('dayp'),old=[...box.children],e=document.createElement('div');
+ e.innerHTML=`<header><h3>${fmt(t,{weekday:'long'})}</h3><p>${fmt(t,{month:'long',day:'numeric'})}, ${N} appointment${N===1?'':'s'}</p></header><div class="roll" data-roll="dayp" tabindex="0" role="region" aria-label="Appointments">${l.map(({p,v,first,at},i)=>{const b=`<time>${at}</time><span><b>${esc(p.name)}</b><span>${v?'Virtual':'In person'}${first?', <em>new patient</em>':''}</span><span>eCW ID ${p.ecw}</span><span>${esc(p.phone)}</span></span>`;return p.guest?`<div class="ap" style="--i:${i}">${b}</div>`:`<button class="ap" style="--i:${i}" data-open="${p.id}">${b}</button>`}).join('')}</div>`;
+ box.append(e);if(!old.length)return;if(still.matches||!dir){old.forEach(o=>o.remove());return}
+ const o={duration:420,easing:'cubic-bezier(.2,.9,.2,1)'};e.animate([{transform:`translateX(${dir*36}px)`,opacity:0},{}],o);old.forEach(x=>{x.inert=true;x.animate([{},{transform:`translateX(${-dir*36}px)`,opacity:0}],{...o,duration:200}).onfinish=()=>x.remove()});setTimeout(()=>old.forEach(x=>x.remove()),450)};
+const pickDay=t=>{if(t===st.sel)return;const dir=t>st.sel?1:-1;st.sel=t;$('cal').querySelectorAll('.day.has').forEach(b=>{const on=+b.dataset.day===t;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});dayPanel(dir)};
+views.Analytics=()=>{const R=period(),S=stats(),B=series(S,R),{a,b,pa,pb}=R,two=k=>[S[k](a,b),pa&&S[k](pa,pb)],act=S.alive(T),payers=act.filter(isPayer),names=Object.keys(plans),year=st.span==='year';
+ const[inc,inc0]=two('income'),[fr,fr0]=two('fresh'),[go1,go0]=two('gone'),[stay,stay0]=two('stayed'),[vis,vis0]=two('visits'),[paid,paid0]=two('paid'),mem0=pa&&S.alive(pb).length;
+ const total=(l,f=()=>true)=>l&&l.filter(f).reduce((t,x)=>t+x.v,0),count=(l,f)=>l&&l.filter(f).length,cost=l=>l.reduce((t,p)=>t+plans[p.plan],0),pct=(x,y)=>y?Math.round(100*x/y):0,avg=l=>l&&(l.length?total(l)/l.length:0);
+ const h=(t,is)=>`<h2 tabindex="0" data-is="${is}">${t}</h2>`,fig=(n,d)=>`<p class="fig"><b>${n}</b>${d}</p>`,days=(x,y)=>`${fmt(x)} to ${fmt(add(y,-1))}`,key=`<div class="key"><span class="l">${days(a,b)}</span>${pa?`<span class="l d">${days(pa,pb)}</span>`:''}</div>`;
+ const kpi=(t,is,n,d,k)=>`<section class="card">${h(t,is)}${fig(n,d)}${spark(B[k])}</section>`,line=(t,is,n,d,id,c='low')=>`${h(t,is)}${fig(n,d)}<div id="${id}" class="plot ${c}"></div>${key}`;
+ const list=l=>`<table class="bd"><tbody>${l.map(([t,v,d='',c=''])=>`<tr class="${c}"><th scope="row">${t}</th><td>${v}</td><td>${d}</td></tr>`).join('')}</tbody></table>`;
+ const first=x=>x.first,again=x=>!x.first,plan=n=>x=>x.p.plan===n,by1=(l,f)=>[total(l,f),paid0&&total(paid0,f)],row=(t,[v,v0])=>[t,usd(v),delta(v,v0)];
+ const joined=st.pts.filter(p=>p.joined>=a&&p.joined<b),steps=[['Registered',joined],['Approved',joined.filter(p=>p.status!=='Waiting')],['Had a first visit',joined.filter(p=>seen(p).length>0)],['Came back again',joined.filter(p=>seen(p).length>1)]].map(([t,l])=>[t,l.length,`${l.length}`,`<span class="eq">${pct(l.length,joined.length)}%</span>`]);
+ const active=(l,p)=>new Set(l.map(x=>x.p.id)).size,soon=payers.filter(p=>p.status==='Active'&&dueOn(p)<add(T,30)),fail=by('Failed').filter(isPayer),age=act.reduce((t,p)=>t+(today-p.joined)/DAY/30.4,0)/(act.length||1),co=cohorts();
+ const went=pct(active(vis),act.length),went0=vis0&&pct(active(vis0),mem0);
+ const tile=(k,t,n,d)=>`<button data-kpi="${k}" aria-pressed="${st.kpi===k}"><span class="n">${t}</span><b>${n}</b><span>${d||'&nbsp;'}</span></button>`;
+ return`<div class="ana"><div class="top"><h1>Analytics</h1><div class="ctl">
+  <select id="span" aria-label="Dates">${Object.entries(spans).map(([k,t])=>`<option value="${k}"${st.span===k?' selected':''}>${t}</option>`).join('')}</select>
+  <select id="cmp" aria-label="Compare with"${year?' disabled':''}>${year?'<option>No earlier year yet</option>':`<option value="prev"${st.cmp==='prev'?' selected':''}>Compare with time before</option><option value="none"${st.cmp==='none'?' selected':''}>No comparison</option>`}</select>
+  <button class="btn" data-tables aria-pressed="${st.tables}">${st.tables?'Show graphs':'Show tables'}</button></div></div>
+ <div class="kpis" id="kpis" role="group" aria-label="Pick what the graph shows">${tile('income','Income',usd(inc),delta(inc,inc0))}${tile('members','Active members',act.length,delta(act.length,mem0))}${tile('fresh','New patients',fr,delta(fr,fr0))}${tile('visits','Visits done',vis.length,delta(vis.length,vis0&&vis0.length))}</div>
+ <div class="hero2"><div id="g-hero" class="plot high"></div>${key}</div>
+ <div class="facts"><section class="w3">${h('Recent subscribers','The newest people to start paying for a plan. Always the latest 15, whatever dates are picked.')}<div class="subs">${st.pts.filter(p=>isPayer(p)&&!p.left&&pays(p).length).sort((a,b)=>b.joined-a.joined||b.id-a.id).slice(0,15).map(p=>{const n=group(p).length,ago=Math.round((today-p.joined)/DAY);return`<button class="sub" data-open="${p.id}">${mono(p)}<span><b>${esc(p.name)}</b><small>${p.plan}${n>1?`, ${n} people`:''}, ${usd(plans[p.plan])} a month</small><small>eCW ID ${p.ecw}</small></span><small>${ago?`${ago} day${ago===1?'':'s'} ago`:'Today'}</small></button>`}).join('')||'<p>No subscribers yet.</p>'}</div></section>
+ <section>${h('Income breakdown','Where the income came from.')}${list([row('First payments',by1(paid,first)),row('Renewals',by1(paid,again)),[...row('Total income',[inc,inc0]),'sum'],['Payments received',paid.length,delta(paid.length,paid0&&paid0.length)],['Average payment',usd(avg(paid)),delta(Math.round(avg(paid)),paid0&&Math.round(avg(paid0)))],['Failed payments',usd(cost(fail))],['Due in 30 days',usd(cost(soon))]])}</section><section>${h('Income by plan','Payments received for each plan.')}${hbars(names.map(n=>{const[v,v0]=by1(paid,plan(n));return[n,v,usd(v),delta(v,v0)]}),'No payments in this time yet.')}</section><section>${h('Active plans','Plans people are on right now.')}${hbars(names.map(n=>{const c=payers.filter(p=>p.plan===n).length;const q=act.filter(p=>p.plan===n).length;return[n==='Individual'?n:`${n}, ${q} people`,c,c,`<span class="eq">${pct(c,payers.length)}%</span>`]}),'No active plans yet.')}</section><section class="w2">${h('Members who stayed, by month joined','Of the people who joined in a month, the share still on a plan later. Always the last 12 months.')}<p class="mute" style="font-size:15px">Months after joining</p><div class="coh" tabindex="0"><table><thead><tr><th scope="col">Joined</th><th scope="col">People</th>${Array.from({length:12},(_,i)=>`<th scope="col">${i}</th>`).join('')}</tr></thead><tbody>${co.map(x=>`<tr><th scope="row">${x.name}</th><td>${x.n}</td>${x.c.map(v=>`<td style="${shade(v)}">${v}%</td>`).join('')}${'<td></td>'.repeat(12-x.c.length)}</tr>`).join('')}</tbody></table></div></section><section>${h('Keeping members','The share of members who stayed, how many left, the share who had a visit, and how long people have been members on average.')}${list([['Stayed',stay===null?'None yet':stay+'%',delta(stay,stay0)],['Left',go1,delta(go1,go0,true)],['Had a visit',went+'%',delta(went,went0)],['Average time',age.toFixed(1)+' months']])}<div style="margin-top:8px">${h('Joined and left','New patients go up, people who left go down.')}</div><div id="g-moves" class="plot low"></div><div class="key"><span style="--c:var(--slate)">Joined</span><span style="--c:var(--gold)">Left</span></div></section><section>${h('From sign-up to regular','What people who registered in these dates have done so far.')}${hbars(steps,'Nobody registered in this time yet.')}</section><section>${h('Visits by type','The first 2 in-person visits are free, later ones are discounted.')}${hbars(kinds.map((n,i)=>{const v=count(vis,x=>x.k===i);return[n,v,v,delta(v,count(vis0,x=>x.k===i))]}),'No visits in this time yet.')}</section><section>${h('Busiest days','In-person and virtual visits by members.')}${hbars(['Monday','Tuesday','Wednesday','Thursday','Friday'].map((n,i)=>{const v=count(vis,x=>new Date(x.t).getDay()===i+1);return[n,v,v,`<span class="eq">${pct(v,vis.length)}%</span>`]}),'No visits in this time yet.')}</section><section>${h('Visits by plan','Which plans use their visits the most.')}${hbars(names.map(n=>{const v=count(vis,plan(n));return[n,v,v,delta(v,count(vis0,plan(n)))]}),'No visits in this time yet.')}</section></div></div>`};
+
+const fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+// Match the start of the first name. If nobody fits, try later names. Numbers search the eCW ID and phone, an @ searches the email.
+const find=(Q=st.q,fl=st.f)=>{const q=fold(Q.trim().replace(/\s+/g,' ')).replace(/^ecw( ?id)?[ :#]*(?=\d)/,''),n=q.length,num=q.replace(/\D/g,''),pool=st.pts.filter(p=>!fl||p.status===fl),hit=f=>pool.map(p=>({p,at:n?f(p):-1})).filter(x=>!n||x.at>=0);
+ let list,by='';if(num&&!/[a-z]/.test(q))list=hit(p=>p.ecw.startsWith(num)?1e3+num.length:p.phone.replace(/\D/g,'').includes(num)?999:-1);
+ else if(q.includes('@'))list=hit(p=>p.email.startsWith(q)?999:-1);
+ else{list=hit(p=>fold(p.name).startsWith(q)?0:-1);if(!list.length){list=hit(p=>{const i=fold(p.name).indexOf(' '+q);return i<0?-1:i+1});by=list.length?'last':''}}
+ return{n,by,list:list.sort((a,b)=>a.p.name.localeCompare(b.p.name))}};
+const rows=()=>{const{n,by,list}=find(),q=esc(st.q.trim()),c=list.length,mark=({p,at})=>n&&at>=0&&at<999?`${esc(p.name.slice(0,at))}<mark>${esc(p.name.slice(at,at+n))}</mark>${esc(p.name.slice(at+n))}`:esc(p.name);
+ $('count').textContent=`${c} patient${c===1?'':'s'}`+(by?` with a last name starting with "${st.q.trim()}"`:'');
+ let prev='';$('rows').innerHTML=list.map(x=>{const p=x.p,a=fold(p.name)[0].toUpperCase(),cap=a===prev?'':`<h2 class="letter">${a}</h2>`;prev=a;return`${cap}<button class="row" data-open="${p.id}">${mono(p)}<b>${mark(x)}<small>eCW ID ${x.at>=1e3?`<mark>${p.ecw.slice(0,x.at-1e3)}</mark>${p.ecw.slice(x.at-1e3)}`:p.ecw}</small></b><span>${esc(p.phone)}</span><span>${p.plan}${p.payer?`<small>${isPayer(p)?'Primary payer':`Paid by ${esc(get(p.payer).name)}`}</small>`:''}</span><span>${stat(p)}${p.status==='Waiting'?'':`<small>${p.left?`On ${fmt(p.left)}`:(p.status==='Active'?'Next payment ':'')+next(p)}</small>`}</span>${ico('next')}</button>`}).join('')||`<div class="none"><p>No patients match${q?` "${q}"`:''}. Check the spelling, or start over.</p><button class="btn" data-clear style="margin-top:14px">Show all patients</button></div>`};
+// ---- The field. Every stalk is one of today's visits, standing at its time. ----
+const cv=$('field'),cx2=cv.getContext('2d'),F0=480,F1=1020,CARD=252;
+let SW=0,SH=0,V=[],back=[],gust=0,pmx=0,hot=null,cardX=0,cardY=0,cvx=0,cvy=0,tallNow=0,raf=0,seenStage=true,t0=performance.now(),placed=false;
+const rnd=i=>{const x=Math.sin(i*127.1+11.7)*43758.5453;return x-Math.floor(x)},gx=()=>parseFloat(getComputedStyle($('hi')).left)||20;
+const lerp=(a,b,t)=>a+(b-a)*t,hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),mix=(a,b,t)=>{const A=hex(a),B=hex(b);return'#'+A.map((v,i)=>Math.round(lerp(v,B[i],t)).toString(16).padStart(2,'0')).join('')};
+// Sky colours through the day: top, middle, horizon, then the rows of the field from far to near.
+const SKY=[[0,'#0b1522','#182b40','#3a536e','#2f465e','#22364b','#152536'],[5.5,'#16273b','#2f4a66','#8e97a2','#4b6075','#33495f','#1f3347'],[7.2,'#34567b','#6286a8','#e9cfa8','#8597a5','#566d82','#30465c'],[10,'#38608a','#5a84ab','#cfdde6','#93aabd','#5f7b95','#344d66'],[15.5,'#38608a','#5a84ab','#cfdde6','#93aabd','#5f7b95','#344d66'],[17.3,'#2f4d6f','#5f7c9a','#edc88f','#8b93a0','#576a80','#2b4056'],[19,'#15263a','#2b4560','#8d8a92','#465b72','#2f4459','#1b2d40'],[21,'#0b1522','#182b40','#3a536e','#2f465e','#22364b','#152536'],[24,'#0b1522','#182b40','#3a536e','#2f465e','#22364b','#152536']];
+const sky=()=>{const n=new Date(),h=+(new URLSearchParams(location.search).get('h')??n.getHours()+n.getMinutes()/60),i=Math.max(0,SKY.findIndex((s,k)=>SKY[k+1]&&h<SKY[k+1][0])),a=SKY[i],b=SKY[i+1]||a,t=(h-a[0])/((b[0]-a[0])||1);return{c:a.slice(1).map((v,k)=>mix(v,b[k+1],t)),night:h<6||h>19}};
+let C=sky(),lastT=0,fine=2,slow=0;
+const xOf=at=>{const g=gx()+18;return g+(SW-2*g)*(mins(at)-F0)/(F1-F0)};
+const sizeStage=()=>{const r=$('stage').getBoundingClientRect();if(!r.width||r.height<40)return;const d=Math.min(fine,devicePixelRatio||1);SW=r.width;SH=r.height;if(cv.width!==Math.round(SW*d)||cv.height!==Math.round(SH*d)){cv.width=Math.round(SW*d);cv.height=Math.round(SH*d)}cx2.setTransform(d,0,0,d,0,0);
+ V.forEach(v=>v.x=xOf(v.at));document.querySelectorAll('#spots button').forEach((b,i)=>b.style.left=V[i].x+'px');document.querySelectorAll('#hours span').forEach(s=>s.style.left=xOf(s.dataset.at)+'px');
+ const n=Math.round(SW/19);if(back.length!==3||back[0].length!==n)back=[0,1,2].map(r=>Array.from({length:Math.round(n*(1-r*.17))},(_,i,m=Math.round(n*(1-r*.17)))=>({u:(i+rnd(i+r*999)*1.4)/m,h:.5+rnd(i*3+r*77)*.5,p:rnd(i*7+r)*6.3})))};
+const room=()=>{const h=$('hi').firstElementChild?$('hi').offsetTop+$('hi').offsetHeight:0;return Math.max(120,Math.min(SH*.46,SH-h-($('visit').offsetHeight||136)-34))};
+const tall=()=>document.body.classList.contains('out')?SH*(SW<560?.3:.38):room();
+// ---- Oats, drawn from the real plant: a jointed stem, long leaves, whorls of thin branches, and ridged husks that hang in pairs. ----
+const PAL={gold:{d:'#7d5a14',m:'#cf9d37',l:'#f8df9d',e:'#fff3cf',g:'#8f7430',s:'#8c6a20',h:'#efcf83',f:'#8d7a35',v:'#cdb767'},
+ white:{d:'#7f95aa',m:'#cfdbe5',l:'#ffffff',e:'#ffffff',g:'#93a7b8',s:'#8fa4b7',h:'#ffffff',f:'#8ba1b4',v:'#dbe5ed'},
+ done:{d:'#536c85',m:'#879eb3',l:'#bccbd8',e:'#d5e0e9',g:'#5f7890',s:'#5b748c',h:'#a9bccc',f:'#5d768d',v:'#9bb0c2'}};
+const tint=c=>({d:mix(c,'#0e1a26',.3),m:c,l:mix(c,'#ffffff',.26),e:mix(c,'#ffffff',.36),g:mix(c,'#0e1a26',.18),s:mix(c,'#0e1a26',.14),h:mix(c,'#ffffff',.14),f:mix(c,'#0e1a26',.16),v:mix(c,'#ffffff',.16)});
+const husks={},shapes=[],smaller=new WeakMap();
+// Shrinking a detailed picture a lot in one go makes it shimmer when it moves. So keep a copy of each at the size it has on screen, shrunk in gentle steps.
+const near=(img,s)=>{let L=smaller.get(img);if(!L)smaller.set(img,L={});const q=Math.max(0,Math.min(24,Math.round(Math.log2(1/s)*5)));if(!L[q]){let a=img,w=img.width,h=img.height,left=2**(q/5);while(left>1.001){const k=Math.min(2,left),b=document.createElement('canvas');w/=k;h/=k;left/=k;b.width=Math.ceil(w)+1;b.height=Math.ceil(h)+1;const g=b.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(a,0,0,a.width/k,a.height/k);a=b}L[q]=a}return[L[q],2**(q/5)]};
+// One seed head. Two papery outer husks with fine ridges, the grain between them, and a long bristle. Three kinds: open, half open, closed.
+const husk=(P,key,kind)=>husks[key+kind]||=(()=>{const cv=document.createElement('canvas');cv.width=132;cv.height=236;const c=cv.getContext('2d'),W=kind===2?25:31,N=168;c.translate(66,8);c.lineCap='round';c.lineJoin='round';
+ const leaf=(s,a,len,w,dark)=>{c.save();c.rotate(-s*a);const p=new Path2D();p.moveTo(0,0);p.bezierCurveTo(s*w*1.05,len*.08,s*w*1.32,len*.5,s*w*.1,len);p.bezierCurveTo(-s*w*.3,len*.72,-s*w*.42,len*.24,0,0);
+  const G=c.createLinearGradient(-s*w*.4,0,s*w*1.1,0);G.addColorStop(0,dark?P.d:P.m);G.addColorStop(.38,dark?P.m:P.l);G.addColorStop(.72,P.m);G.addColorStop(1,P.d);c.fillStyle=G;c.fill(p);
+  c.save();c.clip(p);const S=c.createLinearGradient(0,0,0,len);S.addColorStop(0,P.d+'b0');S.addColorStop(.2,P.d+'00');S.addColorStop(.75,P.d+'00');S.addColorStop(1,P.d+'90');c.fillStyle=S;c.fillRect(-80,0,160,len);
+  for(let i=0;i<5;i++){const f=-.22+i*.3;c.strokeStyle=i%2?P.d+'b8':P.e+'a0';c.lineWidth=i%2?4:3;c.beginPath();c.moveTo(0,2);c.bezierCurveTo(s*w*f*.95,len*.1,s*w*f*1.2,len*.52,s*w*.1,len);c.stroke()}c.restore();
+  c.strokeStyle=P.d+'70';c.lineWidth=4;c.stroke(p);c.strokeStyle=P.e+'b8';c.lineWidth=1.8;c.stroke(p);c.restore()};
+ const open=[.25,.14,.05][kind];
+ if(kind<2){c.strokeStyle=P.s;c.lineWidth=2.4;c.beginPath();c.moveTo(1,N*.35);c.quadraticCurveTo(4,N*.95,kind?-15:17,N*1.28);c.stroke()}
+ leaf(-1,open*.35,N*.8,W*.72,true);if(kind===0){const p=new Path2D();p.moveTo(0,14);p.bezierCurveTo(17,N*.2,14,N*.62,1,N*.86);p.bezierCurveTo(-14,N*.62,-15,N*.2,0,14);c.fillStyle=P.g;c.fill(p);c.strokeStyle=P.l+'99';c.lineWidth=1.5;for(const x of[-6,0,6]){c.beginPath();c.moveTo(0,16);c.quadraticCurveTo(x*1.7,N*.45,x*.3,N*.82);c.stroke()}}
+ leaf(-1,open,N*.94,W,false);leaf(1,open,N,W,false);
+ c.fillStyle=P.s;c.beginPath();c.ellipse(0,2,5,5.5,0,0,7);c.fill();return cv})();
+// The branching of one plant. Sizes are parts of its height, and every plant is a little different.
+const shape=k=>shapes[k]||=(()=>{const r=i=>rnd(k*31.7+i*3.3),o=[];let q=0;for(let n=0;n<7;n++){const f=n/6,u=.42+.53*f**.9,many=n<2?3:n<6?2:1;for(let j=0;j<many;j++){const s=(j+n+k)%2?1:-1,L=(.215-.165*f)*(j===2?.5:j?.72+.25*r(q++):.9+.3*r(q++)),up=.3+.5*r(q++),fall=.05+.34*r(q++),B={u:u+(j-1)*.008,s,L,up,fall,h:[]};
+  B.h.push({t:1,z:.92+.2*r(q++),k:q%2,p:r(q++)*6});if(n<5&&j<2)B.h.push({t:.6,z:.8+.16*r(q++),k:(q+1)%3,p:r(q++)*6});o.push(B)}}return o})();
+// x, y: foot of the plant. h: height. b: how far the top leans. o: {pal, done 0-1, lit 0-1, t seconds, leaves}
+const oat=(c,x,y,h,b,k,{pal='gold',done=0,lit=0,t=0,P=PAL[pal],key=pal}={})=>{if(h<24)return;const D=done>.01?PAL.done:null,col=n=>D?mix(P[n],D[n],done):P[n],cx=x+b*.1,cy=y-h*.62,tx=x+b,ty=y-h,at=u=>{const v=1-u;return[x*v*v+2*v*u*cx+u*u*tx,y*v*v+2*v*u*cy+u*u*ty]};c.lineCap='round';c.lineJoin='round';
+ // Leaves: long blades that rise from a joint, then bend over.
+ [[.13,.3,1],[.27,.34,-1]].forEach(([u,l,s0],i)=>{const[px,py]=at(u),s=(k+i)%2?s0:-s0,L=h*l*(.8+.35*rnd(k*7+i)),w=h*.0075,g=b*.25+Math.sin(t*1.1+k+i)*L*.025,ax=px+s*L*.2+g*.4,ay=py-L*.82,ex=px+s*L*(.62+.3*rnd(k+i*5))+g,ey=py-L*(.28+.3*rnd(k*3+i));
+  c.fillStyle=col('f');c.beginPath();c.moveTo(px-s*1,py);c.quadraticCurveTo(ax-s*w,ay-w,ex,ey);c.quadraticCurveTo(ax+s*w*1.5,ay+w*2.4,px+s*w*.6,py+w);c.fill();c.strokeStyle=col('v');c.lineWidth=Math.max(.6,h*.0024);c.beginPath();c.moveTo(px,py);c.quadraticCurveTo(ax+s*w*.2,ay+w*.5,ex,ey);c.stroke()});
+ // Stem: thick at the foot, thin at the top, with a light side and joints.
+ const w0=h*.0066*(1+lit*.25),L=[],R=[];for(let i=0;i<=12;i++){const u=i/12,[px,py]=at(u),w=w0*(1-u*.78);L.push([px-w,py]);R.push([px+w,py])}
+ c.fillStyle=col('s');c.beginPath();L.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));R.reverse().forEach(p=>c.lineTo(...p));c.fill();c.strokeStyle=col('h');c.lineWidth=w0*.75;c.beginPath();c.moveTo(x-w0*.3,y);c.quadraticCurveTo(cx-w0*.25,cy,tx,ty);c.stroke();
+ c.fillStyle=col('d');for(const u of[.13,.27]){const[px,py]=at(u);c.beginPath();c.ellipse(px,py,w0*1.35,w0*.95,0,0,7);c.fill()}
+ // Branches, then the seed heads that hang from them.
+ const seeds=[],thin=Math.max(.6,h*.003);c.beginPath();
+ for(const B of shape(k)){const[px,py]=at(B.u),l=B.L*h,ax=px+B.s*l*.5+b*.02,ay=py-l*B.up*1.15,ex=px+B.s*l+b*.06,ey=py+l*B.fall;c.moveTo(px,py);c.quadraticCurveTo(ax,ay,ex,ey);
+  for(const H of B.h){const q=H.t,v=1-q,X=px*v*v+2*v*q*ax+q*q*ex,Y=py*v*v+2*v*q*ay+q*q*ey,d=H.t===1?0:h*.022,a=B.s*.1*q+b/h*.5+Math.sin(t*1.5+H.p)*.07;if(d){c.moveTo(X,Y);c.quadraticCurveTo(X+B.s*d*.5,Y,X+B.s*d*.6,Y+d)}seeds.push([X+(d?B.s*d*.6:0),Y+d,a,H.z,H.k])}}
+ c.strokeStyle=col('s');c.lineWidth=thin*1.5;c.stroke();c.strokeStyle=col('h');c.lineWidth=thin*.65;c.stroke();
+ seeds.push([tx,ty,b/h*.8+Math.sin(t*1.4+k)*.05,1,0]);
+ const M=c.getTransform(),K=h*.088*(1+lit*.1)/168,put=(P,key)=>{for(const[X,Y,a,z,v]of seeds){const s=K*z,C=Math.cos(a)*s,S=Math.sin(-a)*s;c.setTransform(M.a*C,M.d*S,-M.a*S,M.d*C,M.a*X+M.e,M.d*Y+M.f);const[im,f]=near(husk(P,key,v),s*M.a);c.drawImage(im,-66,-8,im.width*f,im.height*f)}c.setTransform(M)};
+ put(P,key);if(D){c.globalAlpha=done;put(D,'done');c.globalAlpha=1}};
+// Oats further back: the same plant in one colour, drawn once and reused. "fog" softens the far ones.
+const crowd={};const back5=(col,key,fog)=>{const o=crowd[key];if(o&&o.col===col)return o.list;const P=tint(col);for(const n in husks)if(n.startsWith('b'+key))delete husks[n];
+ return(crowd[key]={col,list:[0,1,2,3,4,5].map(i=>{const cv=document.createElement('canvas');cv.width=220;cv.height=430;const c=cv.getContext('2d');if(fog&&'filter'in c)c.filter=`blur(${fog}px)`;const one=document.createElement('canvas');one.width=220;one.height=430;oat(one.getContext('2d'),105,428,400,(i%2?1:-1)*(8+i*4),60+i,{P,key:'b'+key});c.drawImage(one,0,0);return cv})}).list};
+const far=(c,img,x,y,h,lean)=>{const M=c.getTransform(),s=h/400;c.setTransform(M.a*s,0,-M.a*lean/400,M.d*s,M.a*x,M.d*y);const[im,f]=near(img,s*M.a);c.drawImage(im,-105,-428,im.width*f,im.height*f);c.setTransform(M)};
+const paint=now=>{const c=cx2,t=still.matches?2:(now-t0)/1000,[a,m,z,f1,f2,f3]=C.c;if(!SW)return;
+ let g=c.createLinearGradient(0,0,0,SH);g.addColorStop(0,a);g.addColorStop(.42,m);g.addColorStop(.8,z);c.fillStyle=g;c.fillRect(0,0,SW,SH);
+ if(C.night){c.fillStyle='#ffffff';for(let i=0;i<90;i++){c.globalAlpha=.12+.5*rnd(i*5)*(still.matches?1:.7+.3*Math.sin(t*1.3+i));const r=.5+rnd(i*8)*.9;c.beginPath();c.arc(rnd(i)*SW,rnd(i*2+3)*SH*.5,r,0,6.3);c.fill()}c.globalAlpha=1}
+ const wind=(x,p)=>Math.sin(t*.8-x*.0042+p*.35)*.55+Math.sin(t*1.9-x*.012+p)*.22+gust*Math.exp(-((x-pmx)**2)/6e4),T=tallNow;
+ const soft=(y,h,col,al)=>{const G=c.createLinearGradient(0,y,0,y+h);G.addColorStop(0,col+'00');G.addColorStop(1,col+al);c.fillStyle=G;c.fillRect(0,y,SW,SH-y)};
+ soft(SH*.7,SH*.14,f1,'d9');
+ [[f1,.2,.25,.6,1.8],[f2,.12,.28,.62,1],[f3,.05,.25,.8,.4]].forEach(([col,lift,hh,al,fog],r)=>{const y0=SH*(1-lift),im=back5(col,r,fog);if(r)soft(y0-SH*.05,SH*.14,col,'e6');c.globalAlpha=al;back[r].forEach((s,i)=>{const h=SH*hh*(.55+s.h*.6),x=s.u*SW;far(c,im[(i*5+r)%6],x,y0+SH*.1,h,wind(x,s.p)*h*.17)});c.globalAlpha=1});
+ V.forEach((v,i)=>{const on=v===hot;v.e+=((on?1:0)-v.e)*(still.matches?1:.14);v.dn+=((v.d.done?1:0)-v.dn)*(still.matches?1:.05);const h=T*(v.h+v.e*.03)*(1-v.dn*.1),y=SH-SH*.055,b=wind(v.x,i)*h*(on?.05:.12)+h*.07*v.s+v.dn*h*.3*v.s,vv=v.d.v;oat(c,v.x,y,h,b,i,{pal:vv?'white':'gold',done:v.dn,lit:v.e,t});v.top=SH-T*v.h-SH*.055});
+ // Near grass, so the stalks grow out of something.
+ c.fillStyle=c.strokeStyle=mix(f3,'#0e1a26',.35);c.fillRect(0,SH-SH*.052,SW,SH);c.beginPath();for(let i=0;i<SW/7;i++){const x=i*7+rnd(i)*8,h=14+rnd(i*4)*34,b=wind(x,rnd(i)*6)*8+(rnd(i*9)-.5)*16,y=SH-SH*.05,w=1.6+rnd(i*2)*1.6;c.moveTo(x-w,y+2);c.quadraticCurveTo(x-w*.6,y-h*.6,x+b,y-h);c.quadraticCurveTo(x+w,y-h*.55,x+w,y+2)}c.fill();
+ if(hot&&!$('visit').hidden){const w=$('visit').offsetWidth,h=$('visit').offsetHeight,X=Math.max(gx(),Math.min(SW-w-gx(),hot.x-w/2)),Y=Math.max($('hi').offsetTop+$('hi').offsetHeight+10,SH-T*1.03-SH*.055-h-16);
+  if(!placed||still.matches){cardX=X;cardY=Y;placed=true}else{cvx=(cvx+(X-cardX)*.09)*.72;cvy=(cvy+(Y-cardY)*.09)*.72;cardX+=cvx;cardY+=cvy}$('visit').style.setProperty('--px',Math.max(24,Math.min(w-24,hot.x-cardX)).toFixed(1)+'px');$('visit').style.transform=`translate(${cardX.toFixed(1)}px,${cardY.toFixed(1)}px) rotate(${Math.max(-4,Math.min(4,cvx*.12)).toFixed(2)}deg)`}};
+const loop=now=>{raf=0;if(document.hidden||!seenStage||st.view!=='Overview'&&st.in)return;const dt=Math.min(120,now-lastT);lastT=now;if(dt<110&&!still.matches){slow=slow*.96+dt*.04;if(slow>27&&fine>1){fine=Math.max(1,fine-.5);slow=16;sizeStage()}}const T=tall();tallNow=tallNow?tallNow+(T-tallNow)*(still.matches?1:1-Math.exp(-dt/260)):T;gust*=.965;paint(now);if(!still.matches)raf=requestAnimationFrame(loop)};
+const wake=()=>{if(!raf)raf=requestAnimationFrame(loop)};
+const card=v=>{const d=v.d,p=get(d.id);$('visit').hidden=false;$('visit').innerHTML=`<div class="t"><span>${d.at}</span><span>${d.v?'Virtual':'In person'}</span></div><b>${esc(p.name)}</b><span class="mute">eCW ID ${p.ecw}</span><div class="r">${d.done?`<span class="did">${ico('check')}Done</span>`:`<button data-done="${d.at}">Mark done</button>`}${p.guest?'':`<button data-open="${p.id}">Open</button>`}</div>`};
+const pickVisit=v=>{if(!v||v===hot)return;hot=v;card(v);document.querySelectorAll('#spots button').forEach((b,i)=>b.setAttribute('aria-pressed',V[i]===v));wake()};
+const nextUp=()=>{const n=new Date(),m=n.getHours()*60+n.getMinutes();return V.find(v=>!v.d.done&&mins(v.at)>=m)||V.find(v=>!v.d.done)||V[V.length-1]};
+const stage=()=>{const n=needs().length+st.wait.length,done=st.day.filter(v=>v.done).length,was=hot&&hot.at;
+ $('hi').innerHTML=`<h1>${n?`${n} ${n>1?'People Need':'Person Needs'} Attention Today.`:'All Caught Up Today.'}</h1><p><span>${fmt(today,{weekday:'long',month:'long',day:'numeric'})}. ${st.day.length} visits${done?`, ${done} done`:''}.</span><span class="lg">In person</span><span class="lg v">Virtual</span></p>`;
+ V=st.day.map((d,i)=>{const o=V[i];return{d,at:d.at,h:.7+.3*rnd(i*3+2),s:rnd(i+40)>.5?1:-1,e:o?o.e:0,dn:o?o.dn:0,x:0,top:SH*.5}});
+ $('spots').innerHTML=V.map((v,i)=>`<button data-spot="${i}" style="height:${Math.round(100*v.h)}%" aria-label="${v.at}, ${esc(get(v.d.id).name)}, ${v.d.v?'virtual':'in person'}${v.d.done?', done':''}"></button>`).join('');
+ $('hours').innerHTML=[8,9,10,11,12,13,14,15,16,17].map(h=>`<span data-at="${h%12||12}:00 ${h<12?'AM':'PM'}">${h%12||12} ${h<12?'AM':'PM'}</span>`).join('');
+ hot=null;sizeStage();$('spots').style.height=room()+SH*.055+'px';pickVisit((was&&V.find(v=>v.at===was))||nextUp())};
+let spotT=0,lastPX=null;
+$('stage').addEventListener('pointermove',e=>{const r=$('stage').getBoundingClientRect(),x=e.clientX-r.left;if(lastPX!==null){gust=Math.max(-2.2,Math.min(2.2,gust+(x-lastPX)*.012))}lastPX=x;pmx=x;if(!st.in||e.target.closest('#visit'))return void clearTimeout(spotT);
+ const y=e.clientY-r.top;if(y<SH-(room()+SH*.09)){clearTimeout(spotT);return}const v=V.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a,V[0]);if(v===hot)return void clearTimeout(spotT);clearTimeout(spotT);spotT=setTimeout(()=>pickVisit(v),hot&&hot.top>0&&y<hot.top+30?160:40)});
+$('stage').addEventListener('pointerleave',()=>{lastPX=null;clearTimeout(spotT)});
+$('spots').addEventListener('focusin',e=>{const b=e.target.closest('[data-spot]');if(b)pickVisit(V[b.dataset.spot])});
+new ResizeObserver(()=>{sizeStage();if($('hi').firstElementChild)$('spots').style.height=room()+SH*.055+'px';wake();if(raf&&SW)paint(performance.now())}).observe($('stage'));
+new IntersectionObserver(e=>{seenStage=e[0].isIntersecting;if(seenStage)wake()}).observe($('stage'));document.addEventListener('visibilitychange',wake);setInterval(()=>{C=sky();wake()},6e4);still.addEventListener('change',wake);
+// ---- Moving between screens ----
+let enter=true;
+const topbar=()=>document.body.classList.toggle('solid',st.in&&(st.view!=='Overview'||scrollY>70));
+const slide=()=>{const b=$('nav').querySelector('[aria-current]'),i=$('nav').querySelector('i');if(b&&i){i.style.width=b.offsetWidth+'px';i.style.translate=b.offsetLeft+'px 0'}};
+const draw=()=>{const B=document.body;B.classList.toggle('out',!st.in);['Overview','Patients','Analytics'].forEach(v=>B.classList.toggle('v-'+v,st.in&&st.view===v));$('login').inert=st.in;$('bar').inert=!st.in;$('spots').inert=$('visit').inert=!st.in;
+ if(!$('nav').children.length)$('nav').innerHTML='<i></i>'+Object.keys(views).map(v=>`<button data-view="${v}">${v}</button>`).join('');
+ $('nav').querySelectorAll('button').forEach(b=>b.dataset.view===st.view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));slide();
+ const y0=$('dayp')&&$('dayp').querySelector('.roll')?.scrollTop||0;$('main').innerHTML=st.in?views[st.view]():'';$('main').className=enter?'':'calm';enter=false;
+ if(!st.in){stage();$('visit').hidden=true;hot=null;topbar();return}
+ if(st.view==='Patients')rows();else if(st.view==='Analytics')graphs();else{stage();folk();calendar();dayPanel();$('dayp').querySelector('.roll').scrollTop=y0;chart()}topbar();wake()};
+const swap=f=>{if(document.startViewTransition&&!still.matches&&!document.hidden)document.startViewTransition(f);else f()};
+const go=v=>{hush();swap(()=>{st.view=v;enter=true;draw();scrollTo(0,0);topbar();;(v==='Patients'?$('q'):$('main')).focus({preventScroll:true})})};
+// ---- Find a patient from anywhere ----
+let hotRow=0,hits=[];
+const seek=()=>{const{list}=find($('pq').value,''),q=$('pq').value.trim();hits=q?list.slice(0,7).map(x=>x.p):[];hotRow=0;
+ $('found').innerHTML=!q?'<p>Type the first letters of a name, a phone number or an eCW ID.</p>':hits.map((p,i)=>`<button role="option" id="o${i}" data-hit="${i}" class="${i?'':'hot'}" aria-selected="${!i}">${mono(p)}<span><b>${esc(p.name)}</b><small>eCW ID ${p.ecw}, ${p.plan}</small></span></button>`).join('')||`<p>No patients match "${esc(q)}".</p>`;mark()};
+const mark=()=>{$('found').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('hot',i===hotRow);b.setAttribute('aria-selected',i===hotRow)});hits.length?$('pq').setAttribute('aria-activedescendant','o'+hotRow):$('pq').removeAttribute('aria-activedescendant')};
+const palette=()=>{if(!st.in||$('dlg').open||$('pal').open)return;$('pq').value='';seek();$('pal').showModal();$('pq').focus()};
+const openHit=i=>{const p=hits[i];if(!p)return;$('pal').close();tab='info';rep='Owner';just=msg='';note(p,'viewed');patient(p)};
+$('pal').addEventListener('click',e=>{if(e.target===$('pal'))$('pal').close();const b=e.target.closest('[data-hit]');if(b)openHit(+b.dataset.hit)});
+$('found').addEventListener('pointermove',e=>{const b=e.target.closest('[data-hit]');if(b&&+b.dataset.hit!==hotRow){hotRow=+b.dataset.hit;mark()}});
+$('pq').addEventListener('input',seek);$('pq').addEventListener('keydown',e=>{const n=hits.length;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(n){hotRow=(hotRow+(e.key==='ArrowDown'?1:n-1))%n;mark()}}else if(e.key==='Enter'){e.preventDefault();openHit(hotRow)}});
+$('cmdk').textContent=/Mac/.test(navigator.platform)?'⌘K':'Ctrl K';
+// The code page. This preview only shows how it looks: nothing is checked, and any 6 numbers open it.
+const hello=()=>{const h=new Date().getHours();return h<12?'Good morning.':h<18?'Good afternoon.':'Good evening.'},doorText=$('doorsay').textContent;
+const door=code=>{$('signin').hidden=code;$('phone').hidden=!code;$('phoneerr').hidden=true;$('code').value='';$('hello').textContent=code?'Check your phone.':hello();$('doorsay').textContent=code?'The real one asks for 6 numbers from an app on your phone. Here, any 6 numbers work.':doorText;if(code)$('code').focus({preventScroll:true})};
+const enterRoom=()=>{if(st.in)return;if($('code').value.replace(/\D/g,'').length!==6){$('phoneerr').hidden=false;$('code').focus();return}flow();st.in=true;st.view='Overview';enter=true;draw();scrollTo(0,0);$('main').focus({preventScroll:true})};
+$('code').addEventListener('input',()=>{$('phoneerr').hidden=true;if($('code').value.replace(/\D/g,'').length===6)enterRoom()});$('restart').addEventListener('click',()=>door(false));door(false);
+// ---- English and Portuguese. The page is written in English; this turns every piece of text into Portuguese as it appears. ----
+const PT={
+'Overview':'Visão geral','Patients':'Pacientes','Analytics':'Análises','Register patient':'Cadastrar paciente','Find a patient':'Buscar paciente','Your account':'Sua conta','Front desk':'Recepção','Signed in':'Conectado','Help':'Ajuda','Sign out':'Sair','Main':'Principal','Language':'Idioma','Today':'Hoje','Today\'s visits by time':'Consultas de hoje por horário',
+'Check your phone.':'Veja o celular.','The real one asks for 6 numbers from an app on your phone. Here, any 6 numbers work.':'Na versão real, são 6 números de um aplicativo no seu celular. Aqui, qualquer combinação de 6 números funciona.','6-digit code':'Código de 6 números','Type 6 numbers. Any 6 will do.':'Digite 6 números. Pode ser qualquer combinação.','Continue':'Continuar','Start over':'Começar de novo','Preview, made-up patients and numbers':'Prévia, pacientes e números fictícios','Good morning.':'Bom dia.','Good afternoon.':'Boa tarde.','Good evening.':'Boa noite.','Demo with made-up patients. Just press Sign in, and don\'t enter a real password.':'Demonstração com pacientes fictícios. É só clicar em Entrar, sem digitar uma senha real.','Email':'E-mail','Password':'Senha','Sign in':'Entrar','Show password':'Mostrar senha','Hide password':'Ocultar senha',
+'All Caught Up Today.':'Tudo em Dia Hoje.','In person':'Presencial','Virtual':'Virtual','Mark done':'Concluir','Done':'Concluída','Open':'Abrir','Undo':'Desfazer','Undone.':'Desfeito.','Close':'Fechar','What needs doing':'O que falta fazer','Lists':'Listas',
+'Waiting for a reply':'Sem resposta','Needs attention':'Pendências','Today\'s visits':'Consultas de hoje','Payments due this week':'Pagamentos da semana','Virtual visits not used':'Virtuais não usadas','Reply':'Responder','Approve':'Aprovar','Remind':'Lembrar','Offer':'Oferecer','Show fewer':'Mostrar menos',
+'Every message has an answer.':'Todas as mensagens foram respondidas.','Nothing is waiting for you.':'Nada esperando por você.','No visits today.':'Nenhuma consulta hoje.','Nothing is due in the next 7 days.':'Nada vence nos próximos 7 dias.','Everyone has used theirs this month.':'Todos já usaram a deste mês.',
+'Virtual visit':'Consulta virtual','In person, not on a plan':'Presencial, sem plano','In person, free visit':'Presencial, consulta grátis','In person, discounted':'Presencial, com desconto','WhatsApp, waiting since yesterday':'WhatsApp, esperando desde ontem',
+'Previous month':'Mês anterior','Next month':'Próximo mês','Appointments':'Agenda','Su':'Dom','Mo':'Seg','Tu':'Ter','We':'Qua','Th':'Qui','Fr':'Sex','Sa':'Sáb',', ':', ','new patient':'novo paciente','In person, ':'Presencial, ','Virtual, ':'Virtual, ',
+'Income and new patients':'Receita e novos pacientes','Income':'Receita','New patients':'Novos pacientes','Weekly':'Semanal','Monthly':'Mensal','Show as table':'Ver como tabela','Show as graph':'Ver como gráfico','Month':'Mês','Week':'Semana','Day':'Dia','Membership income':'Receita dos planos',
+'Name, phone number or eCW ID':'Nome, telefone ou ID do eCW','Filter by status':'Filtrar por situação','Clear':'Limpar','Active':'Ativo','Waiting for approval':'Aguardando aprovação','Payment failed':'Pagamento falhou','Left':'Saiu','Individual':'Individual','Couple':'Casal','Family':'Família','Primary payer':'Pagador principal','After approval':'Após a aprovação','None':'Nenhum','Show all patients':'Mostrar todos os pacientes','Type the first letters of a name, a phone number or an eCW ID.':'Digite as primeiras letras do nome, o telefone ou o ID do eCW.',
+'Dates':'Datas','Compare with':'Comparar com','Last 7 days':'Últimos 7 dias','Last 30 days':'Últimos 30 dias','This month':'Este mês','Last 12 weeks':'Últimas 12 semanas','Last 12 months':'Últimos 12 meses','No earlier year yet':'Ainda não há ano anterior','Compare with time before':'Comparar com o período anterior','No comparison':'Sem comparação','Show graphs':'Ver gráficos','Show tables':'Ver tabelas','Pick what the graph shows':'Escolha o que o gráfico mostra','Active members':'Membros ativos','Visits done':'Consultas feitas','No change':'Sem mudança','New':'Novo','Up ':'Subiu ','Down ':'Caiu ','Members':'Membros','Visits':'Consultas','Joined':'Entrou','Before':'Antes','Nothing in this time yet.':'Nada neste período ainda.',
+'Recent subscribers':'Assinantes recentes','The newest people to start paying for a plan. Always the latest 15, whatever dates are picked.':'As pessoas que começaram a pagar um plano há menos tempo. Sempre as 15 mais recentes, em qualquer período.','No subscribers yet.':'Nenhum assinante ainda.',
+'Income breakdown':'Detalhes da receita','Where the income came from.':'De onde veio a receita.','First payments':'Primeiros pagamentos','Renewals':'Renovações','Total income':'Receita total','Payments received':'Pagamentos recebidos','Average payment':'Pagamento médio','Failed payments':'Pagamentos que falharam','Due in 30 days':'A receber em 30 dias',
+'Income by plan':'Receita por plano','Payments received for each plan.':'Pagamentos recebidos de cada plano.','No payments in this time yet.':'Nenhum pagamento neste período ainda.','Active plans':'Planos ativos','Plans people are on right now.':'Planos em uso agora.','No active plans yet.':'Nenhum plano ativo ainda.','Members who stayed, by month joined':'Membros que ficaram, por mês de entrada','Of the people who joined in a month, the share still on a plan later. Always the last 12 months.':'De quem entrou em cada mês, quantos continuam com um plano depois. Sempre os últimos 12 meses.','Months after joining':'Meses depois de entrar','People':'Pessoas',
+'Keeping members':'Retenção de membros','The share of members who stayed, how many left, the share who had a visit, and how long people have been members on average.':'A parte dos membros que ficou, quantos saíram, a parte que teve consulta e há quanto tempo as pessoas são membros, em média.','Stayed':'Ficaram','None yet':'Nenhum ainda','Had a visit':'Teve consulta','Average time':'Tempo médio','Joined and left':'Entradas e saídas','New patients go up, people who left go down.':'Novos pacientes para cima, quem saiu para baixo.',
+'From sign-up to regular':'Do cadastro ao retorno','What people who registered in these dates have done so far.':'O que quem se cadastrou neste período já fez.','Nobody registered in this time yet.':'Ninguém se cadastrou neste período ainda.','Registered':'Cadastrados','Approved':'Aprovados','Had a first visit':'Fizeram a primeira consulta','Came back again':'Voltaram de novo','Visits by type':'Consultas por tipo','The first 2 in-person visits are free, later ones are discounted.':'As 2 primeiras presenciais são grátis; as seguintes têm desconto.','Free in person':'Presencial grátis','Discounted in person':'Presencial com desconto','No visits in this time yet.':'Nenhuma consulta neste período ainda.','Busiest days':'Dias mais cheios','In-person and virtual visits by members.':'Consultas presenciais e virtuais dos membros.','Monday':'Segunda','Tuesday':'Terça','Wednesday':'Quarta','Thursday':'Quinta','Friday':'Sexta','Visits by plan':'Consultas por plano','Which plans use their visits the most.':'Quais planos mais usam as consultas.',
+'Patient card':'Ficha do paciente','Details':'Dados','Contact history':'Contatos','Reports':'Relatórios','eCW ID':'ID do eCW','WhatsApp':'WhatsApp','Plan':'Plano','Next payment':'Próximo pagamento','Copy':'Copiar','Copied':'Copiado','Copy eCW ID':'Copiar ID do eCW','Copy WhatsApp number':'Copiar número do WhatsApp','Copy email':'Copiar e-mail','The WhatsApp number and email are the primary payer\'s.':'O WhatsApp e o e-mail são do pagador principal.','Visits start after approval.':'As consultas começam após a aprovação.','Next visit is free':'A próxima é grátis','Next visit is discounted':'A próxima tem desconto','Add visit':'Adicionar','Add in person visit':'Adicionar consulta presencial','Add virtual visit':'Adicionar consulta virtual','Undo in person visit':'Desfazer consulta presencial','Undo virtual visit':'Desfazer consulta virtual','Adult':'Adulto','Child':'Criança','Who viewed or changed this record':'Quem viu ou alterou esta ficha','Send reminder':'Enviar lembrete',
+'Send a WhatsApp message':'Enviar mensagem no WhatsApp','Ready-made messages':'Mensagens prontas','Payment reminder':'Lembrete de pagamento','Appointment reminder':'Lembrete de consulta','Virtual visit available':'Consulta virtual disponível','Link to the plans':'Link dos planos','Please call us':'Ligue para a gente','Open WhatsApp':'Abrir o WhatsApp','Demo: WhatsApp would open here with this message, ready to send.':'Demonstração: aqui o WhatsApp abriria com esta mensagem, pronta para enviar.','Add a contact':'Adicionar contato','How':'Como','What about':'Assunto','Add':'Adicionar','Phone call':'Ligação','Question about the plan':'Dúvida sobre o plano','Virtual visit offer':'Oferta de consulta virtual','Sent a link':'Envio de link','Asked them to call us':'Pedido para ligar','Registration call':'Ligação de cadastro','Welcome message':'Mensagem de boas-vindas',
+'Which report':'Qual relatório','For the owner':'Para a dona','For the accountant':'Para o contador','Download PDF':'Baixar PDF','Demo: the PDF would download here.':'Demonstração: aqui o PDF seria baixado.','Patient membership report':'Relatório do plano do paciente','Patient payment report':'Relatório de pagamentos do paciente','Patient':'Paciente','Status':'Situação','Member since':'Membro desde','Paid by':'Pago por','People on the plan':'Pessoas no plano','In-person visits':'Consultas presenciais','Last contact':'Último contato','Not a member now':'Não é membro agora','Used this month':'Usada este mês','Available this month':'Disponível este mês','Not paid':'Não pago','Date':'Data','For':'Referente a','Amount':'Valor','No payments yet.':'Nenhum pagamento ainda.',
+'Fill this in during the call, then paste it into your clinic software. Nothing is saved here.':'Preencha durante a ligação e depois cole no sistema da clínica. Nada fica salvo aqui.','Full name':'Nome completo','Date of birth':'Data de nascimento','WhatsApp number':'Número do WhatsApp','Address':'Endereço','Membership':'Plano','Not chosen yet':'Ainda não escolheu','Copy all and clear':'Copiar tudo e limpar','Erase what you typed?':'Apagar o que você digitou?','Keep editing':'Continuar editando','Erase':'Apagar','Enter the patient\'s full name.':'Digite o nome completo do paciente.','Enter the full number with area code.':'Digite o número completo com o código de área.','Enter an email like name@example.com, or leave it empty.':'Digite um e-mail como nome@exemplo.com ou deixe em branco.','Copied and cleared. Paste it into your clinic software.':'Copiado e apagado. Cole no sistema da clínica.','This browser blocked copying, so nothing was cleared. Select the text and copy it by hand.':'O navegador bloqueou a cópia, então nada foi apagado. Selecione o texto e copie manualmente.','Copy full name':'Copiar nome completo','Copy date of birth':'Copiar data de nascimento','Copy whatsapp number':'Copiar número do WhatsApp','Copy address':'Copiar endereço',
+'New patient':'Novo paciente','Press Register patient, fill it in on the call, then copy it into your clinic software. Nothing is saved here.':'Clique em Cadastrar paciente, preencha durante a ligação e copie para o sistema da clínica. Nada fica salvo aqui.','Open Needs attention on the Overview and press Approve. You can undo it right after.':'Abra Pendências na Visão geral e clique em Aprovar. Dá para desfazer logo depois.','Each oat in the field is a visit, standing at its time. Point at one and press Mark done after the visit.':'Cada aveia no campo é uma consulta, no seu horário. Aponte para uma e clique em Concluir depois da consulta.','Point at a day in the calendar and everyone appears beside it. The darker the blue, the busier the day.':'Aponte para um dia no calendário e todos aparecem ao lado. Quanto mais escuro o azul, mais cheio o dia.','Find someone':'Encontrar alguém','Press ':'Aperte ',' on any page, or open Patients. Type the first letters of a name, a phone number or an eCW ID.':' em qualquer página ou abra Pacientes. Digite as primeiras letras do nome, o telefone ou o ID do eCW.','Pick the dates at the top right, and the page follows. Press a number to see its graph. The dotted line is the time before.':'Escolha as datas no canto superior direito e a página acompanha. Clique em um número para ver o gráfico. A linha pontilhada é o período anterior.','Open a patient and press Add visit. Press Undo if it was a mistake.':'Abra um paciente e clique em Adicionar. Clique em Desfazer se foi engano.','Contacts and reports':'Contatos e relatórios','Open a patient and use the tabs at the top of the card.':'Abra um paciente e use as abas no topo da ficha.','Close a window':'Fechar uma janela','Click outside it, or press ':'Clique fora dela ou aperte ','Got it':'Entendi'};
+const low=s=>s?s[0].toLowerCase()+s.slice(1):s,cap=s=>s?s[0].toUpperCase()+s.slice(1):s,plural=(n,a,b)=>`${n} ${+n===1?a:b}`;
+const RULES=[
+[/^(\d+) People Need Attention Today\.$/,(_,n)=>`${n} Pessoas Precisam de Atenção Hoje.`],[/^1 Person Needs Attention Today\.$/,()=>'1 Pessoa Precisa de Atenção Hoje.'],
+[/^(.+)\. (\d+) visits(?:, (\d+) done)?\.$/,(_,d,n,k)=>`${cap(d)}. ${plural(n,'consulta','consultas')}${k?`, ${plural(k,'concluída','concluídas')}`:''}.`],
+[/^WhatsApp, waiting (\d+) (minutes|hours)$/,(_,n,u)=>`WhatsApp, esperando há ${n} ${u==='hours'?'horas':'minutos'}`],
+[/^(\$[\d,]+) on (.+)$/,(_,a,d)=>`${a} em ${d}`],[/^(\$[\d,]+) in total\.$/,(_,a)=>`${a} no total.`],[/^(\w+) plan, free until the end of (.+)$/,(_,p,m)=>`Plano ${tr(p)}, disponível até o fim de ${m}`],
+[/^Show all (\d+)$/,(_,n)=>`Mostrar todos (${n})`],[/^\+(\d+) More$/,(_,n)=>`+${n} mais`],[/^(\d+) appointments\. Darker days are busier\.$/,(_,n)=>`${n} consultas. Dias mais escuros são mais cheios.`],
+[/^(.+), (\d+) appointments?$/,(_,d,n)=>`${cap(d)}, ${plural(n,'consulta','consultas')}`],[/^eCW ID (\d+)(?:, (\w+))?$/,(_,n,p)=>`ID do eCW ${n}${p?`, ${tr(p)}`:''}`],[/^eCW ID $/,()=>'ID do eCW '],
+[/^in memberships this (month|week) so far\. Last \w+ was (.+)\.$/,(_,u,v)=>`em planos ${u==='week'?'nesta semana':'neste mês'} até agora. ${u==='week'?'Na semana passada':'No mês passado'}: ${v}.`],
+[/^new patients? this (month|week) so far\. Last \w+ was (.+)\.$/,(_,u,v)=>`${u==='week'?'novos pacientes nesta semana':'novos pacientes neste mês'} até agora. ${u==='week'?'Na semana passada':'No mês passado'}: ${v}.`],
+[/^in memberships, (.+)\.$/,(_,d)=>`em planos, ${tr(d)}.`],[/^new patients?, (.+)\.$/,(_,d)=>`novos pacientes, ${tr(d)}.`],
+[/^(\D+ de \d{4}): (.+)$/,(_,a,b)=>`${cap(a)}: ${tr(b)}`],[/^(\D+ de \d{4})$/,(_,a)=>cap(a)],
+[/^(.+), so far: (.+)$/,(_,a,b)=>`${tr(a)}, até agora: ${tr(b)}`],[/^(.+) \(so far\)$/,(_,a)=>`${tr(a)} (até agora)`],
+[/^(All|Active|Waiting for approval|Payment failed|Left) (\d+)$/,(_,a,n)=>`${{All:'Todos',Active:'Ativos',Left:'Saíram'}[a]||tr(a)} ${n}`],
+[/^(\d+) patients?(?: with a last name starting with "(.*)")?$/,(_,n,q)=>plural(n,'paciente','pacientes')+(q?` com sobrenome que começa com "${q}"`:'')],[/^No patients match(?: "(.*)")?\. Check the spelling, or start over\.$/,(_,q)=>`Nenhum paciente encontrado${q?` para "${q}"`:''}. Confira a escrita ou comece de novo.`],[/^No patients match "(.*)"\.$/,(_,q)=>`Nenhum paciente encontrado para "${q}".`],
+[/^Next payment (.+)$/,(_,d)=>`Próximo pagamento ${tr(d)}`],[/^Was due (.+)$/,(_,d)=>`Venceu em ${d}`],[/^On (.+)$/,(_,d)=>`Em ${d}`],[/^Paid by (.+)$/,(_,n)=>`Pago por ${n}`],
+[/^(\w+)(?:, (\d+) people)?, (\$\d+) a month$/,(_,p,n,v)=>`${tr(p)}${n?`, ${n} pessoas`:''}, ${v} por mês`],[/^(Couple|Family), (\d+) people$/,(_,p,n)=>`${tr(p)}, ${n} pessoas`],[/^(\w+) plan, (\d+) people$/,(_,p,n)=>`Plano ${tr(p)}, ${n} pessoas`],[/^(\w+) plan$/,(_,p)=>`Plano ${tr(p)}`],[/^(\d+) days? ago$/,(_,n)=>`há ${plural(n,'dia','dias')}`],[/^([\d.]+) months$/,(_,n)=>`${n.replace('.',',')} meses`],
+[/^(.+?: )?(\d+) joined, (\d+) left$/,(_,d='',a,b)=>`${d.replace(/^\D+ de \d{4}/,cap)}${plural(a,'entrada','entradas')}, ${plural(b,'saída','saídas')}`],
+[/^(\d+) of (\d+) free visits used(?:, plus (\d+) discounted)?$/,(_,a,b,c)=>`${a} de ${b} grátis usadas${c?`, mais ${c} com desconto`:''}`],[/^Used for (.+)$/,(_,m)=>`Usada em ${m}`],[/^Next one from (.+)$/,(_,d)=>`A próxima a partir de ${d}`],[/^Available for (.+)$/,(_,m)=>`Disponível em ${m}`],
+[/^(\d+) in-person visits? before leaving\.$/,(_,n)=>`${plural(n,'consulta presencial','consultas presenciais')} antes de sair.`],[/^(\d+) before leaving$/,(_,n)=>`${n} antes de sair`],[/^(\d+) so far, (\d+) free left$/,(_,a,b)=>`${a} até agora, ${plural(b,'grátis restante','grátis restantes')}`],
+[/^Front desk (.+), today at (.+)$/,(_,a,t)=>`Recepção ${{viewed:'viu','added a contact':'adicionou um contato'}[a]||a.replace(/^added an? /,'adicionou uma ').replace(/^removed (?:the|an?) /,'removeu uma ').replace('in-person visit','consulta presencial').replace('virtual visit','consulta virtual')}, hoje às ${t}`],
+[/^(WhatsApp|Phone call|Email), (.+?)( \(today\))?$/,(_,w,d,h)=>`${tr(w)}, ${d}${h?' (hoje)':''}`],[/^Sample, (.+)$/,(_,d)=>`Exemplo, ${d}`],[/^Paid in (\d+)$/,(_,y)=>`Pago em ${y}`],[/^(\$[\d,]+) in (\d+) payments?$/,(_,a,n)=>`${a} em ${plural(n,'pagamento','pagamentos')}`],[/^(\$\d+), was due (.+)$/,(_,a,d)=>`${a}, venceu em ${d}`],
+[/^(.+)'s visit is marked done\.$/,(_,n)=>`Consulta de ${n} concluída.`],[/^(.+) is now an active member\.$/,(_,n)=>`${n} agora é membro ativo.`],[/^(.+) is empty\.$/,(_,n)=>`${tr(n)}: campo vazio.`],
+[/^(\d+:\d\d [AP]M), (.+), (virtual|in person)(, done)?$/,(_,t,n,k,d)=>`${t}, ${n}, ${k==='virtual'?'virtual':'presencial'}${d?', concluída':''}`],
+[/^(.*\d.*) to (.*\d.*?)(: .+)?$/,(_,a,b,c='')=>`${a} a ${b}${c}`]];
+const missed=new Set(),tr=s=>{if(lang==='en')return s;if(s in PT)return PT[s];const a=s.trim();if(a in PT)return s.replace(a,()=>PT[a]);for(const[r,f]of RULES){const m=a.match(r);if(m)return s.replace(a,()=>f(...m))}if(/[A-Za-z]{3}/.test(a))missed.add(a);return s};
+const was=new WeakMap(),ATTR=['aria-label','placeholder','title','data-is'];
+const say1=n=>{if(n.parentElement?.closest('script,style,[data-raw],body [lang="pt-BR"]'))return;const o=n.nodeValue,k=was.get(n);if(k&&k.to===o)return;const t=tr(o);if(t!==o){was.set(n,{from:o,to:t});n.nodeValue=t}};
+const sayA=(e,a)=>{if('raw' in e.dataset)return;const o=e.getAttribute(a);if(!o)return;const m=was.get(e)||{},k=m[a];if(k&&k.to===o)return;const t=tr(o);if(t!==o){m[a]={from:o,to:t};was.set(e,m);e.setAttribute(a,t)}};
+const speak=root=>{if(lang==='en')return;if(root.nodeType===3)return say1(root);if(root.nodeType!==1||root.closest('script,style'))return;const w=document.createTreeWalker(root,5);for(let n=root;n;n=w.nextNode())if(n.nodeType===3)say1(n);else for(const a of ATTR)if(n.hasAttribute(a))sayA(n,a)};
+const unspeak=()=>{const w=document.createTreeWalker(document.body,5);for(let n=w.nextNode();n;n=w.nextNode()){const m=was.get(n);if(!m)continue;if(n.nodeType===3){if(m.to===n.nodeValue)n.nodeValue=m.from}else for(const a in m)if(n.getAttribute(a)===m[a].to)n.setAttribute(a,m[a].from);was.delete(n)}};
+new MutationObserver(l=>{if(lang==='en')return;for(const m of l)if(m.type==='childList')m.addedNodes.forEach(speak);else if(m.type==='characterData')say1(m.target);else sayA(m.target,m.attributeName)}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR});
+const setLang=l=>{unspeak();lang=l;try{localStorage.setItem('oat-admin-lang',l)}catch{}document.documentElement.lang=l==='pt'?'pt-BR':'en';hush();draw();speak(document.body);document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));slide();sizeStage()};
+const show=h=>{$('dlg').innerHTML=h;if(!$('dlg').open){$('dlg').showModal();$('dlg').scrollTop=0}};
+// The icon becomes a check mark for 3 seconds. Demo only: it shows even if the browser blocked the copy. Check the result before real use.
+const tick=b=>{const name=b.dataset.name||=b.getAttribute('aria-label'),set=(n,c)=>{b.querySelector('use').setAttribute('href','#i-'+n);b.classList.toggle('done',c);b.setAttribute('aria-label',c?'Copied':name)};set('check',true);clearTimeout(b.t);b.t=setTimeout(()=>set('copy',false),3000)};
+const clip=(p,k,t)=>`<dd class="clip"><span>${esc(p[k])}</span><button type="button" data-clip="${k}" data-id="${p.id}" aria-label="Copy ${t}" title="Copy">${ico('copy')}</button></dd>`;
+let just='',touched=0,tab='info',rep='';
+// Contact history: fixed reasons only, so nobody types health details here. Made-up entries for the demo.
+const ways={WhatsApp:'chat','Phone call':'phone',Email:'mail'},whys=['Payment reminder','Appointment reminder','Question about the plan','Virtual visit offer','Sent a link','Asked them to call us'];
+const talks=p=>p.talks||=[[0,'Phone call','Registration call'],[1,'WhatsApp','Welcome message'],[34,'WhatsApp','Payment reminder'],[52,'WhatsApp','Appointment reminder'],[80,'Phone call','Question about the plan'],[118,'WhatsApp','Sent a link']].map(([n,w,y])=>({t:+add(new Date(p.joined),n+(n>1?p.id%6:0)),w,y})).filter(x=>x.t<=(p.left||+today)).reverse();
+const long=d=>fmt(d,{month:'long',day:'numeric',year:'numeric'});
+// Ready-made WhatsApp messages. Placeholder: nothing opens or sends. The wording stays general, with no health details.
+let msg='';
+const texts=p=>{const who=(p.role==='Child'?get(p.payer):p).name.split(' ')[0],hi=`Olá, ${who}! Aqui é da O.A.T Health Clinic.`,o={};
+ if(isPayer(p)&&p.status!=='Waiting'&&!p.left)o['Payment reminder']=p.status==='Failed'?`${hi} Não recebemos o pagamento do seu plano. Por favor, ligue para a gente.`:`${hi} O próximo pagamento do seu plano é em ${dueOn(p).toLocaleDateString('pt-BR',{day:'numeric',month:'long'})}. Se tiver dúvidas, ligue para a gente.`;
+ return{...o,'Appointment reminder':`${hi} Este é um lembrete da sua consulta. Para confirmar ou mudar o horário, ligue para a gente.`,...(p.status==='Active'&&!p.virt?{'Virtual visit available':`${hi} A consulta virtual deste mês ainda está disponível. Para marcar, ligue para a gente.`}:{}),'Link to the plans':`${hi} Veja os nossos planos aqui: [link do site]`,'Please call us':`${hi} Por favor, ligue para a gente quando puder.`}};
+const dueOn=p=>{let d=new Date(p.joined);while(d<=today)d=add(d,30);return d};
+const whats=p=>{const t=texts(p);return`<section class="box"><h3>Send a WhatsApp message</h3><div class="quick" role="group" aria-label="Ready-made messages">${Object.keys(t).map(k=>`<button type="button" data-msg="${k}" data-id="${p.id}" aria-pressed="${msg===k}">${ico('chat')}${k}</button>`).join('')}</div>
+ ${t[msg]?`<div class="say"><p lang="pt-BR">${esc(t[msg])}</p><button type="button" class="main" data-wa>Open WhatsApp</button></div><p class="mute" id="wasaid" role="status"></p>`:''}</section>`};
+const contacts=p=>`${whats(p)}
+ <section class="box"><form id="talk" data-id="${p.id}"><h3>Add a contact</h3><div class="pick"><label>How<select id="way">${Object.keys(ways).map(w=>`<option value="${w}">${w}</option>`).join('')}</select></label><label>What about<select id="why">${whys.map(w=>`<option value="${w}">${w}</option>`).join('')}</select></label><button class="main">Add</button></div></form></section>
+ <div class="log">${talks(p).map(x=>`<div>${ico(ways[x.w])}<p><b>${x.y}</b><span class="mute">${x.w}, ${long(x.t)}${x.t===+today?' (today)':''}</span></p></div>`).join('')}</div>`;
+// Reports: the look only. No file is made.
+const report=p=>{const payer=get(p.payer||p.id),paid=pays(payer).reverse(),year=paid.filter(d=>d.getFullYear()===today.getFullYear()),own=rep==='Owner',m=group(p),sum=year.length*plans[p.plan],line=(a,b)=>`<dt>${a}</dt><dd>${b}</dd>`;
+ return`<div class="bar"><div class="seg" role="group" aria-label="Which report">${['Owner','Accountant'].map(k=>`<button type="button" data-rep="${k}" data-id="${p.id}" aria-pressed="${rep===k}">For the ${k.toLowerCase()}</button>`).join('')}</div><button type="button" class="main" data-file>${ico('down')}Download PDF</button></div><p class="mute" id="nofile" role="status"></p>
+ <section class="paper"><div class="brandline"><img src="assets/oat-logo.svg" width="64" height="64" alt=""><div><h3>${own?'Patient membership report':'Patient payment report'}</h3><p class="mute">Sample, ${long(today)}</p></div></div>
+ <dl>${own?line('Patient',esc(p.name))+line('eCW ID',p.ecw)+line('Status',label[p.status])+line('Member since',long(p.joined)):line('Paid by',esc(payer.name))+line('eCW ID',payer.ecw)}${line('Plan',`${p.plan}, $${plans[p.plan]} a month`)}${own&&p.payer?line('Primary payer',esc(payer.name))+line('People on the plan',m.length):''}${own?line('In-person visits',p.status==='Waiting'?'None yet':p.left?`${p.used} before leaving`:`${p.used} so far, ${Math.max(0,FREE-p.used)} free left`)+line('Virtual visit',p.status==='Waiting'?'None yet':p.left?'Not a member now':p.virt?'Used this month':'Available this month')+line('Last contact',talks(p)[0]?`${talks(p)[0].w}, ${fmt(talks(p)[0].t)}`:'None yet'):''}${line(`Paid in ${today.getFullYear()}`,`${usd(sum)} in ${year.length} payment${year.length===1?'':'s'}`)}${p.status==='Failed'?line('Not paid',`${usd(plans[p.plan])}, ${next(payer).replace('Was','was')}`):''}</dl>
+ ${own?'':`<table><thead><tr><th>Date</th><th>For</th><th>Amount</th></tr></thead><tbody>${year.map(d=>`<tr><td>${long(d)}</td><td>${p.plan} plan</td><td>${usd(plans[p.plan])}</td></tr>`).join('')||'<tr><td colspan="3">No payments yet.</td></tr>'}</tbody></table>`}</section>`};
+const visit=(p,k,t,lines,can)=>{const on=just===p.id+k;return`<div class="vis"><div><b>${t}</b>${lines.map(l=>`<p>${l}</p>`).join('')}</div>${on||can?`<button type="button" data-visit="${k}" data-id="${p.id}" aria-label="${on?'Undo':'Add'} ${t.toLowerCase()} visit">${on?'Undo':'Add visit'}</button>`:''}</div>`};
+const details=(p,m,free,more,mon)=>`<div class="two"><div><dl><dt>eCW ID</dt>${clip(p,'ecw','eCW ID')}<dt>WhatsApp</dt>${clip(p,'phone','WhatsApp number')}<dt>Email</dt>${clip(p,'email','email')}<dt>Plan</dt><dd>${p.plan}, $${plans[p.plan]} a month</dd><dt>Joined</dt><dd>${fmt(p.joined,{month:'long',day:'numeric',year:'numeric'})}</dd>${p.left?`<dt>Left</dt><dd>${long(p.left)}</dd>`:`<dt>Next payment</dt><dd>${next(p)}</dd>`}</dl>${p.role==='Child'?'<p class="mute" style="margin-top:14px">The WhatsApp number and email are the primary payer\'s.</p>':''}</div>
+ <section class="box"><h3>Visits</h3>${p.status==='Waiting'?'<p>Visits start after approval.</p>':p.left?`<p>${p.used} in-person visit${p.used===1?'':'s'} before leaving.</p>`:visit(p,'used','In person',[`${Math.min(p.used,FREE)} of ${FREE} free visits used${more>0?`, plus ${more} discounted`:''}`,free?'<span class="Active">Next visit is free</span>':'Next visit is discounted'],true)+visit(p,'virt','Virtual',p.virt?[`Used for ${mon}`,`Next one from ${fmt(new Date(today.getFullYear(),today.getMonth()+1,1),{month:'long',day:'numeric'})}`]:[`<span class="Active">Available for ${mon}</span>`],!p.virt)}</section></div>
+ ${p.payer?`<section class="box"><h3>${p.plan} plan, ${m.length} people</h3><div class="mems">${m.map(x=>{const t=`<b>${esc(x.name)}</b><span class="${isPayer(x)?'pay':'mute'}">${isPayer(x)?'Primary payer':x.role}</span>`;return x===p?`<div class="mem now" aria-current="true">${t}</div>`:`<button type="button" class="mem" data-open="${x.id}">${t}</button>`}).join('')}</div></section>`:''}
+ <div><b>Who viewed or changed this record</b>${p.log.slice(-3).reverse().map(l=>`<p class="mute">${l}</p>`).join('')}</div>`;
+const patient=p=>{const m=group(p),free=p.used<FREE,more=p.used-FREE,mon=fmt(today,{month:'long'});show(`<div class="wide"><div><h2 tabindex="-1">${esc(p.name)}</h2>${stat(p)}</div>
+ <div class="seg tabs" role="group" aria-label="Patient card">${[['info','Details'],['talk','Contact history'],['file','Reports']].map(([k,t])=>`<button type="button" data-tab="${k}" data-id="${p.id}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div>
+ ${tab==='talk'?contacts(p):tab==='file'?report(p):details(p,m,free,more,mon)}
+ <div class="acts">${!isPayer(p)?'':p.status==='Waiting'?`<button type="button" class="main" data-ok="${p.id}">Approve</button>`:p.status==='Failed'?`<button type="button" class="main" data-remind="${p.id}">Send reminder</button>`:''}<button type="button" data-shut autofocus>Close</button></div></div>`)};
+// Writing back or logging a contact takes the patient off "Waiting for a reply".
+const answered=i=>{if(st.wait.some(w=>w.id==i)){st.wait=st.wait.filter(w=>w.id!=i);touched=+i}};
+const note=(p,t)=>p.log.push(`Front desk ${t}, today at ${new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}`);
+// The register sheet: fill in, copy, keep nothing. No storage, no sending, erased on copy or close.
+const F=[['n','Full name','Qual é o seu nome completo?'],['dob','Date of birth','Qual é a sua data de nascimento?'],['ph','WhatsApp number','Qual é o número do seu WhatsApp?'],['em','Email','Qual é o seu e-mail?'],['ad','Address','Qual é o seu endereço?']];
+const register=()=>{show(`<form id="reg" novalidate autocomplete="off"><div><h2>Register patient</h2><p style="margin-top:8px">Fill this in during the call, then paste it into your clinic software. Nothing is saved here.</p></div>
+ ${F.map(([i,t,q])=>`<div class="ask"><label for="${i}">${t}</label><small class="mute" lang="pt-BR" id="${i}-q">${q}</small><div class="cp"><input id="${i}" type="text" maxlength="120" spellcheck="false" autocomplete="off" aria-describedby="${i}-q ${i}-e"><button type="button" data-copy="${i}" aria-label="Copy ${t.toLowerCase()}" title="Copy">${ico('copy')}</button></div><span class="err" id="${i}-e" hidden></span></div>`).join('')}
+ <div class="ask"><label for="pl">Membership</label><small class="mute" lang="pt-BR">Qual plano você prefere?</small><select id="pl"><option value="">Not chosen yet</option>${Object.entries(plans).map(([k,v])=>`<option value="${k}, $${v} a month">${k}, $${v} a month</option>`).join('')}</select></div>
+ <p id="said" role="status" class="mute"></p>
+ <div class="acts" id="normal"><button type="button" data-cancel>Close</button><button class="main">Copy all and clear</button></div>
+ <div class="acts" id="sure" hidden><b style="margin-right:auto;align-self:center" role="alert">Erase what you typed?</b><button type="button" data-keep>Keep editing</button><button type="button" class="main" data-erase>Erase</button></div></form>`)};
+const filled=()=>$('reg')&&[...$('reg').querySelectorAll('input,select')].some(x=>x.value.trim());
+const sure=on=>{$('normal').hidden=on;$('sure').hidden=!on;(on?document.querySelector('[data-keep]'):$('n')).focus()};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea'),f=document.activeElement;a.value=t;a.style.cssText='position:fixed;opacity:0';$('dlg').append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();f?.focus();return ok}};
+const digits=s=>s.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,'');
+const check=()=>{const v=i=>$(i).value.trim(),e={};
+ if(!v('n'))e.n='Enter the patient\'s full name.';
+ if(digits(v('ph')).length<10)e.ph='Enter the full number with area code.';
+ if(v('em')&&!/^\S+@\S+\.\S+$/.test(v('em')))e.em='Enter an email like name@example.com, or leave it empty.';
+ F.forEach(([i])=>{$(i+'-e').textContent=e[i]||'';$(i+'-e').hidden=!e[i];$(i).setAttribute('aria-invalid',!!e[i])});const f=F.find(([i])=>e[i]);if(f)$(f[0]).focus();return!f};
+const help=()=>show(`<form method="dialog"><h2>Help</h2><dl><dt>New patient</dt><dd>Press Register patient, fill it in on the call, then copy it into your clinic software. Nothing is saved here.</dd><dt>Approve</dt><dd>Open Needs attention on the Overview and press Approve. You can undo it right after.</dd><dt>Today's visits</dt><dd>Each oat in the field is a visit, standing at its time. Point at one and press Mark done after the visit.</dd><dt>Appointments</dt><dd>Point at a day in the calendar and everyone appears beside it. The darker the blue, the busier the day.</dd><dt>Find someone</dt><dd>Press <kbd>${/Mac/.test(navigator.platform)?'⌘ K':'Ctrl K'}</kbd> on any page, or open Patients. Type the first letters of a name, a phone number or an eCW ID.</dd><dt>Analytics</dt><dd>Pick the dates at the top right, and the page follows. Press a number to see its graph. The dotted line is the time before.</dd><dt>Visits</dt><dd>Open a patient and press Add visit. Press Undo if it was a mistake.</dd><dt>Contacts and reports</dt><dd>Open a patient and use the tabs at the top of the card.</dd><dt>Close a window</dt><dd>Click outside it, or press <kbd>Esc</kbd>.</dd></dl><div class="acts"><button class="main">Got it</button></div></form>`);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.view){if(d.view!==st.view)go(d.view);else scrollTo({top:0,behavior:still.matches?'auto':'smooth'})}
+ else if(d.spot)pickVisit(V[d.spot]);
+ else if(d.day){clearTimeout(dayT);pickDay(+d.day)}
+ else if(d.list){st.list=d.list;st.all=false;$('main').className='';folk();$('lists').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+ else if('all' in d){st.all=!st.all;folk();$('folk').querySelector('[data-all]').focus({preventScroll:true})}
+ else if(d.kpi){st.kpi=d.kpi;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));graphs()}
+ else if('find' in d)palette();
+ else if(d.lang){if(d.lang!==lang)setLang(d.lang)}
+ else if(d.open){const p=get(d.open);const was=$('dlg').open;note(p,'viewed');just=msg='';if(!was){tab='info';rep='Owner'}patient(p);if(was){$('dlg').scrollTop=0;$('dlg').querySelector('h2').focus()}}
+ else if('shut' in d)$('dlg').close();
+ else if(d.tab||d.rep){if(d.tab)tab=d.tab;else rep=d.rep;just=msg='';patient(get(d.id));$('dlg').scrollTop=0;$('dlg').querySelector(d.tab?`[data-tab=${d.tab}]`:`[data-rep=${d.rep}]`).focus()}
+ else if(d.msg){msg=msg===d.msg?'':d.msg;patient(get(d.id));$('dlg').querySelector(`[data-msg="${d.msg}"]`).focus()}
+ else if('wa' in d){answered(b.closest('.box').querySelector('[data-id]').dataset.id);$('wasaid').textContent='Demo: WhatsApp would open here with this message, ready to send.'}
+ else if('file' in d)$('nofile').textContent='Demo: the PDF would download here.';
+ else if(d.visit){if(e.detail>1)return;const p=get(d.id),k=d.visit,back=just===p.id+k,n=k==='used'?'in-person':'virtual';if(k==='used')p.used+=back?-1:1;else p.virt=!back;just=back?'':p.id+k;touched=p.id;note(p,back?`removed the ${n} visit`:`added ${n==='virtual'?'a':'an'} ${n} visit`);patient(p);($('dlg').querySelector(`[data-visit=${k}]`)||$('dlg').querySelector('h2')).focus()}
+ else if(d.ok){const p=get(d.ok);const g=group(p),set=v=>g.forEach(x=>x.status=v);set('Active');$('dlg').close();draw();toast(`${p.name} is now an active member.`,()=>set('Waiting'))}
+ else if(d.remind||d.reply||d.offer){const p=get(d.remind||d.reply||d.offer),g=$('dlg');if(!g.open){note(p,'viewed');rep='Owner'}just='';tab='talk';msg=d.remind?'Payment reminder':d.offer?'Virtual visit available':'';patient(p);g.scrollTop=0;(g.querySelector('[data-wa]')||g.querySelector('[data-msg]')).focus()}
+ else if(d.done&&get(st.day.find(x=>x.at===d.done).id).guest){const v=st.day.find(x=>x.at===d.done);v.done=true;draw();$('main').focus({preventScroll:true});toast(`${get(v.id).name}'s visit is marked done.`,()=>{v.done=false})}
+ else if(d.done){const v=st.day.find(x=>x.at===d.done),p=get(v.id),n=v.v?'a virtual':'an in-person';v.cost=p.used<FREE?'free visit':'discounted';v.done=true;if(v.v)p.virt=true;else p.used++;note(p,`added ${n} visit`);draw();$('main').focus({preventScroll:true});toast(`${p.name}'s visit is marked done.`,()=>{v.done=false;if(v.v)p.virt=false;else p.used--;note(p,`removed ${n} visit`)})}
+ else if('undo' in d){const u=undo;hush();if(u){u();draw();toast('Undone.')}}
+ else if('tables' in d){st.tables=!st.tables;draw();document.querySelector('[data-tables]').focus({preventScroll:true})}
+ else if(d.seg){st[d.seg]=d.v;if(d.seg==='f')rows();else chart();b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+ else if('table' in d){st.table=!st.table;b.textContent=st.table?'Show as graph':'Show as table';chart()}
+ else if(d.cal){st.cal=Math.min(1,st.cal+ +d.cal);const f=()=>calendar();f();if(!still.matches)$('cal').animate([{opacity:0,transform:`translateX(${d.cal*40}px)`},{}],{duration:450,easing:'cubic-bezier(.2,.9,.2,1)'})}
+ else if(d.clip){copy(get(d.id)[d.clip]);tick(b)}
+ else if('clear' in d){st.q=st.f='';draw();$('q').focus()}
+ else if('new' in d)register();
+ else if('cancel' in d){if(filled())sure(true);else $('dlg').close()}
+ else if('keep' in d)sure(false);
+ else if('erase' in d)$('dlg').close();
+ else if(d.copy){const v=$(d.copy).value.trim(),n=F.find(f=>f[0]===d.copy)[1];if(!v)$('said').textContent=`${n} is empty.`;else{$('said').textContent='';copy(v);tick(b)}}
+ else if(b.id==='help'){$('me').hidePopover();help()}
+ else if(b.id==='eye'){const s=$('pw').type==='password';$('pw').type=s?'text':'password';b.setAttribute('aria-pressed',s);b.setAttribute('aria-label',s?'Hide password':'Show password')}
+ else if(b.id==='out'){$('me').hidePopover();hush();scrollTo(0,0);flow();st.in=false;st.view='Overview';door(false);draw()}});
+document.addEventListener('submit',e=>{const id=e.target.id;if(!id)return;e.preventDefault();
+ if(id==='signin')door(true);if(id==='phone')enterRoom();
+ if(id==='talk'){const p=get(e.target.dataset.id);talks(p).unshift({t:+today,w:$('way').value,y:$('why').value});note(p,'added a contact');answered(p.id);patient(p);$('way').focus()}
+ if(id==='reg'&&check()){const t=[...F.map(([i,n])=>[tr(n),$(i).value.trim()]),[tr('Membership'),tr($('pl').value)]].filter(x=>x[1]).map(x=>x.join(': ')).join('\n');
+  copy(t).then(ok=>{if(ok){$('dlg').close();toast('Copied and cleared. Paste it into your clinic software.')}else $('said').textContent='This browser blocked copying, so nothing was cleared. Select the text and copy it by hand.'})}});
+$('dlg').addEventListener('cancel',e=>{if(filled()&&$('sure').hidden){e.preventDefault();sure(true)}});
+// A click outside the window closes it. The press must start outside too, so dragging to select text doesn't. A half-filled form asks first.
+const outside=e=>{const b=$('dlg').getBoundingClientRect();return e.target===$('dlg')&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)};let pressed=false;
+$('dlg').addEventListener('pointerdown',e=>{pressed=outside(e)});
+$('dlg').addEventListener('click',e=>{if(pressed&&outside(e)){if(filled())sure(true);else $('dlg').close()}pressed=false});
+// Lists that scroll inside their box. A list takes the scroll wheel only after the mouse moves onto it. One that slides under a still mouse is ignored, so the page keeps scrolling.
+let rollOn=null,mx=-1,my=-1,sx=-99,sy=-99,scrolled=0;
+const under=(x,y)=>$('dlg').open?null:[...document.querySelectorAll('.roll')].find(l=>{const b=l.getBoundingClientRect();return x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom})||null;
+const setRoll=l=>{if(rollOn&&rollOn!==l)rollOn.classList.remove('on');rollOn=l;if(l)l.classList.add('on')};
+addEventListener('scroll',()=>{scrolled=performance.now();sx=mx;sy=my;setRoll(null)},{passive:true});
+document.addEventListener('mousemove',e=>{if(e.clientX===mx&&e.clientY===my)return;mx=e.clientX;my=e.clientY;if(e.target.closest&&e.target.closest('#bar,#toast')){setRoll(null);return}if(rollOn||(performance.now()-scrolled>150&&Math.hypot(mx-sx,my-sy)>8))setRoll(under(mx,my))});
+// A click right after scrolling, before the mouse has moved, still reaches the button under it.
+document.addEventListener('click',e=>{if(!e.isTrusted||!e.detail||e.target.closest('.roll,#bar,#toast,dialog'))return;const l=under(e.clientX,e.clientY);if(!l)return;setRoll(l);const b=document.elementFromPoint(e.clientX,e.clientY).closest('.roll button');if(b){e.stopPropagation();b.click()}},true);
+// The lists are redrawn after a click, so pick up the new one under the mouse.
+const again=()=>requestAnimationFrame(()=>{if(rollOn&&!rollOn.isConnected)setRoll(under(mx,my))});
+document.addEventListener('click',again);$('dlg').addEventListener('close',again);
+$('dlg').addEventListener('close',()=>{if($('dlg').open)return;setTimeout(()=>{if(!$('dlg').open)$('dlg').innerHTML=''},560);just='';if(touched&&st.in){if(st.view==='Patients')rows();else draw();(document.querySelector(`#main [data-open="${touched}"]`)||$('main')).focus({preventScroll:true})}touched=0});
+document.addEventListener('change',e=>{const i=e.target.id;if(i==='span'||i==='cmp'){st[i]=e.target.value;draw();$(i).focus()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='q'){st.q=t.value;$('clear').hidden=!st.q;rows()}
+ if(t.closest('#reg')){if(t.getAttribute('aria-invalid')==='true'){t.setAttribute('aria-invalid',false);$(t.id+'-e').hidden=true}}});
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();palette()}
+ if(e.key==='/'&&st.in&&!$('dlg').open&&!$('pal').open&&!/INPUT|SELECT/.test(e.target.tagName)){e.preventDefault();palette()}});
+// A day opens in the panel once the mouse pauses on it, so sweeping across the month stays calm.
+let dayT=0,dayX=-1,dayY=-1;document.addEventListener('mousemove',e=>{if(e.clientX===dayX&&e.clientY===dayY)return;dayX=e.clientX;dayY=e.clientY;const d=e.target.closest?.('.day.has');clearTimeout(dayT);if(d&&+d.dataset.day!==st.sel)dayT=setTimeout(()=>pickDay(+d.dataset.day),110)});
+document.addEventListener('focusin',e=>{const d=e.target.closest('.day.has');if(d&&e.target.matches(':focus-visible'))pickDay(+d.dataset.day)});
+let flowT=0;const flow=()=>{document.body.classList.add('flow');clearTimeout(flowT);flowT=setTimeout(()=>document.body.classList.remove('flow'),1300)};
+addEventListener('scroll',topbar,{passive:true});
+let w=0,rt;new ResizeObserver(()=>{slide();clearTimeout(rt);rt=setTimeout(()=>{const x=$('main').clientWidth;if(x&&x!==w){w=x;if(st.view==='Analytics')graphs()}},120)}).observe($('main'));
+if(document.fonts)document.fonts.ready.then(slide);
+setLang(lang);
+}
+</script>
+</body>
+</html>

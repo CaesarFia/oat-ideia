@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>O.A.T Health Clinic (prévia)</title>
+<meta name="description" content="Planos mensais de saúde para você, para o casal ou para a família, com uma equipe que fala português.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@600&family=Inter+Tight:wght@400;500;600;700&display=swap">
+<style>
+.prev{position:fixed;left:16px;bottom:16px;z-index:25;margin:0;padding:8px 16px;border-radius:20px;background:#141d27;color:#fff;font-size:14px;font-weight:600;line-height:1.4;pointer-events:none;transition:opacity .2s}body:has(#toast:not([hidden])) .prev{opacity:0}@media print{.prev{display:none}}
+:root{color-scheme:light;--ink:#141d27;--mute:#55616e;--slate:#3d5570;--deep:#22344a;--mist:#edf1f4;--beige:#f4ede0;--gold:#d8b250;--gold2:#e4c575;--g:max(22px,calc((100vw - 1320px)/2),4vw);--ease:cubic-bezier(.2,.9,.2,1);--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:400 19px/1.5 -apple-system,BlinkMacSystemFont,"Inter Tight","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}h1,h2,h3{font-weight:700;letter-spacing:-.05em;line-height:.98;text-wrap:balance}a{color:inherit}
+:focus-visible{outline:3px solid #5b87b5;outline-offset:4px;border-radius:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border:0;border-radius:28px;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;background:var(--gold);color:var(--ink);transition:background-color .2s,scale .4s var(--spring)}.btn:hover{background:var(--gold2)}.btn:active{scale:.95}.btn svg{width:22px;height:22px}
+header{position:fixed;inset:0 0 auto;z-index:20;height:72px;padding:0 var(--g);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:#fff;transition:background-color .35s,color .35s}header .logo{display:block;width:52px;height:52px}header nav{display:flex;gap:clamp(16px,2.6vw,36px)}header nav a{font-weight:600;font-size:16px;text-decoration:none;padding:10px 0;border-radius:6px}header nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+#lang{justify-self:end;min-height:44px;padding:0 20px;border:0;border-radius:22px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;background:#ffffff2e;color:inherit}#lang:hover{background:#ffffff4d}
+.solid header{color:var(--ink);background:#ffffffd6;backdrop-filter:saturate(1.8) blur(22px);-webkit-backdrop-filter:saturate(1.8) blur(22px)}.solid #lang{background:#141d2712}.solid #lang:hover{background:#141d2721}
+
+#inicio{height:420vh;position:relative}.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#5b86bd}#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero{position:absolute;inset:0;padding:clamp(108px,17vh,170px) var(--g) 0;color:#fff;will-change:transform,opacity}.hero h1{font-size:clamp(46px,9.4vw,158px);letter-spacing:-.06em;line-height:.92;max-width:11.5em;animation:up 1s var(--ease) backwards}.hero p{max-width:33em;margin:clamp(20px,3vh,32px) 0 clamp(22px,3.4vh,34px);font-size:clamp(19px,1.65vw,24px);line-height:1.4;font-weight:500;animation:up 1s .09s var(--ease) backwards}.hero .btn{animation:up 1s .18s var(--ease) backwards}
+@keyframes up{from{opacity:0;transform:translateY(40px)}}
+#mean{position:absolute;left:0;right:0;bottom:5vh;text-align:center;font-size:clamp(19px,1.8vw,26px);font-weight:500;color:var(--slate);opacity:0}
+
+#planos{padding:clamp(80px,12vw,170px) var(--g) clamp(90px,12vw,180px)}.head{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between;margin-bottom:clamp(36px,5vw,72px)}h2{font-size:clamp(44px,8vw,128px);letter-spacing:-.06em}.head p{font-size:20px;color:var(--mute);padding-bottom:.4em}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,22px)}.plan{position:relative;border-radius:40px;overflow:hidden;background:var(--mist);text-align:center;display:flex;flex-direction:column;transition:translate .6s var(--spring),box-shadow .3s}.plan:hover{translate:0 -10px;box-shadow:0 30px 60px #22344a26}.plan canvas{display:block;width:100%;height:clamp(230px,24vw,330px)}
+.in{padding:28px 24px 34px;display:flex;flex-direction:column;align-items:center;flex:1}.plan h3{font-size:clamp(34px,3.7vw,54px)}.plan p{margin-top:10px;min-height:3em;max-width:15em;text-wrap:balance}.price{font-size:clamp(60px,6.6vw,100px);font-weight:700;letter-spacing:-.065em;line-height:1;margin:14px 0 24px;font-variant-numeric:tabular-nums}.price span{display:block;font-size:18px;font-weight:500;letter-spacing:0;margin-top:8px;color:var(--mute)}
+.plan ul{list-style:none;text-align:left;display:grid;gap:12px;margin:0 auto 30px;font-size:18px;line-height:1.35}.plan li{position:relative;padding-left:22px}.plan li::before{content:"";position:absolute;left:0;top:.48em;width:9px;height:9px;border-radius:50%;background:var(--gold)}.plan .btn{margin-top:auto;background:var(--ink);color:#fff}.plan .btn:hover{background:var(--slate)}
+
+#como{height:400vh;position:relative}#como .stick{background:#cfdde6}#como .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;transform-origin:50.3% 60%;will-change:transform}#como .stick::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#e4edf3 30%,#e4edf3d9 52%,#e4edf300 72%)}#como h2,.steps{z-index:2}
+#como h2{position:absolute;left:var(--g);right:var(--g);top:clamp(96px,14vh,130px);font-size:clamp(24px,2.5vw,38px);letter-spacing:-.035em}.steps{position:absolute;left:var(--g);right:var(--g);top:clamp(138px,21vh,200px)}.steps>div{position:absolute;inset:0 0 auto;will-change:transform,opacity}.steps h3{font-size:clamp(50px,10.4vw,176px);letter-spacing:-.065em;line-height:.9}.steps p{margin-top:clamp(14px,2.2vh,24px);max-width:25em;font-size:clamp(20px,1.9vw,28px);line-height:1.35;font-weight:500}
+
+#duvidas{background:var(--deep);color:#fff;padding:clamp(90px,12vw,180px) var(--g)}#duvidas h2{margin-bottom:clamp(44px,6vw,92px)}dl{margin:0;display:grid;gap:clamp(40px,5vw,72px)}dl div{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px clamp(28px,5vw,88px);align-items:baseline}dt{font-size:clamp(26px,3vw,46px);font-weight:700;letter-spacing:-.04em;line-height:1.08;text-wrap:balance}dd{margin:0;font-size:clamp(19px,1.6vw,24px);line-height:1.45;color:#d3dde7}
+
+#contato{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:100vh;background:var(--beige)}#contato>div{padding:clamp(90px,10vw,150px) clamp(28px,5vw,88px) clamp(70px,8vw,120px) var(--g);align-self:center;width:100%}#contato h2{font-size:clamp(44px,7.2vw,116px)}#contato>img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+#say{margin:26px 0 30px;max-width:27em;font-size:21px}.pick{display:flex;flex-wrap:wrap;gap:8px}.pick button{min-height:48px;padding:0 20px;border:0;border-radius:24px;background:#fff;font:inherit;font-weight:600;cursor:pointer;transition:background-color .2s,color .2s,scale .4s var(--spring)}.pick button:hover{background:#e9dec6}.pick button:active{scale:.94}.pick [aria-pressed=true],.pick [aria-pressed=true]:hover{background:var(--ink);color:#fff}
+#msg{position:relative;width:fit-content;max-width:min(100%,24em);margin:18px 0 28px;padding:18px 24px;border-radius:28px 28px 28px 8px;background:var(--slate);color:#fff;font-size:clamp(21px,1.9vw,27px);line-height:1.32;font-weight:500;letter-spacing:-.01em;min-height:2.6em}#msg.go{animation:pop .55s var(--spring)}@keyframes pop{from{scale:.9;opacity:.4}}
+.ways{display:flex;flex-wrap:wrap;gap:10px}
+footer{padding:44px var(--g) 52px;display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between;font-size:16px}footer img{width:92px;height:92px;display:block}
+#toast{position:fixed;left:50%;bottom:28px;translate:-50% 0;z-index:30;width:max-content;max-width:calc(100% - 32px);padding:16px 26px;border-radius:28px;background:var(--ink);color:#fff;font-weight:600;animation:up .5s var(--spring)}
+@supports(animation-timeline:view()){.head,.plan,dl div,#duvidas h2,#contato>div>*{animation:lift both var(--ease);animation-timeline:view();animation-range:entry 0% entry 60%}.plan:nth-child(2){animation-range:entry 8% entry 68%}.plan:nth-child(3){animation-range:entry 16% entry 76%}}@keyframes lift{from{opacity:.1;transform:translateY(90px)}}
+@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr);max-width:520px;margin:auto}.plan canvas{height:240px}dl div{grid-template-columns:minmax(0,1fr)}#contato{grid-template-columns:minmax(0,1fr)}#contato>div{padding-right:var(--g)}#contato>img{height:62vw}.plan p{min-height:0}}
+@media(max-width:620px){header{padding:0 16px;grid-template-columns:auto 1fr auto}header .logo{width:42px;height:42px}header nav{justify-self:center;gap:12px}header nav a{font-size:14px}#lang{padding:0 12px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}#inicio{height:200vh}#como{height:auto}#como .stick{position:relative;height:auto;min-height:100vh;padding:120px var(--g) 60px;overflow:visible}#como h2,.steps,.steps>div{position:relative;inset:auto}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:36px;margin-top:36px}.steps h3{font-size:clamp(36px,4vw,60px)}}
+</style>
+</head>
+<body>
+<header>
+  <a href="#inicio"><img class="logo" src="assets/oat-logo.svg" width="52" height="52" alt="O.A.T Health Clinic"></a>
+  <nav><a href="#planos" data-en="Plans">Planos</a><a href="#como" data-en="How it works">Como funciona</a><a href="#contato" data-en="Contact">Contato</a></nav>
+  <button id="lang" lang="en">English</button>
+</header>
+<main>
+<section id="inicio"><div class="stick">
+  <canvas id="scene" role="img" aria-label="O.A.T: Orada, Abençoada e Transformada"></canvas>
+  <div class="hero" id="hero"><h1 data-en="Care that speaks Portuguese">Cuidado que fala português</h1>
+  <p data-en="Monthly plans for you, for two or for the whole family, with a team that speaks your language.">Planos mensais para você, para o casal ou para a família inteira, com uma equipe que fala o seu idioma.</p>
+  <a class="btn" href="#planos" data-en="See the plans">Ver os planos</a></div>
+  <p id="mean" data-en="Prayed for, blessed and transformed"></p>
+</div></section>
+
+<section id="planos">
+  <div class="head"><h2 data-en="Choose your plan">Escolha o seu plano</h2><p data-en="Sample plan names and prices.">Nomes e preços de exemplo.</p></div>
+  <div class="plans">
+    <article class="plan" data-i="0"><canvas aria-hidden="true"></canvas><div class="in"><h3 data-en="Individual">Individual</h3><p data-en="For one adult">Para um adulto</p><div class="price">$79<span data-en="a month">por mês</span></div>
+      <ul><li data-en="2 free in-person visits">2 consultas presenciais grátis</li><li data-en="Then discounted in-person visits">Depois, presenciais com desconto</li><li data-en="1 virtual visit a month">1 consulta virtual por mês</li></ul>
+      <button class="btn" data-plan="0" data-en="Ask about this plan">Quero saber mais</button></div></article><article class="plan" data-i="1"><canvas aria-hidden="true"></canvas><div class="in"><h3 data-en="Couple">Casal</h3><p data-en="For two adults">Para dois adultos</p><div class="price">$139<span data-en="a month">por mês</span></div>
+      <ul><li data-en="2 free in-person visits">2 consultas presenciais grátis</li><li data-en="Then discounted in-person visits">Depois, presenciais com desconto</li><li data-en="1 virtual visit a month">1 consulta virtual por mês</li></ul>
+      <button class="btn" data-plan="1" data-en="Ask about this plan">Quero saber mais</button></div></article><article class="plan" data-i="2"><canvas aria-hidden="true"></canvas><div class="in"><h3 data-en="Family">Família</h3><p data-en="For two adults and up to three children">Para dois adultos e até três filhos</p><div class="price">$199<span data-en="a month">por mês</span></div>
+      <ul><li data-en="2 free in-person visits">2 consultas presenciais grátis</li><li data-en="Then discounted in-person visits">Depois, presenciais com desconto</li><li data-en="1 virtual visit a month">1 consulta virtual por mês</li></ul>
+      <button class="btn" data-plan="2" data-en="Ask about this plan">Quero saber mais</button></div></article>
+  </div>
+</section>
+
+<section id="como"><div class="stick">
+  <img class="bg" src="assets/oat-path.jpg" width="1920" height="1440" alt="">
+  <h2 data-en="Three steps, no forms">Três passos, sem formulário</h2>
+  <div class="steps">
+    <div><h3 data-en="Say hello">Mande um oi</h3><p data-en="Write to us by email or WhatsApp and tell us which plan you like.">Escreva por e-mail ou WhatsApp e diga qual plano interessa a você.</p></div>
+    <div><h3 data-en="We call you">A gente liga</h3><p data-en="By phone, in Portuguese. That is how we ask for your information.">Por telefone e em português. É assim que pedimos as suas informações.</p></div>
+    <div><h3 data-en="You decide">Você decide</h3><p data-en="We explain the plan and answer your questions before anything starts.">Explicamos o plano com calma e tiramos as suas dúvidas antes de começar.</p></div>
+  </div>
+</div></section>
+
+<section id="duvidas">
+  <h2 data-en="Common questions">Dúvidas comuns</h2>
+  <dl>
+    <div><dt data-en="Is the plan health insurance?">O plano é um seguro de saúde?</dt><dd data-en="No. It is a monthly fee paid to the clinic, and it does not replace health insurance.">Não. É uma mensalidade paga à clínica e não substitui o seguro de saúde.</dd></div>
+    <div><dt data-en="Do I need to sign up here?">Preciso me cadastrar aqui?</dt><dd data-en="No. Just get in touch. Our team calls you and takes care of the registration.">Não. É só falar com a gente. Nossa equipe liga para você e cuida do cadastro.</dd></div>
+    <div><dt data-en="Can I send documents by WhatsApp?">Posso mandar documentos pelo WhatsApp?</dt><dd data-en="Please don't. For your safety, we only ask for your information by phone.">Por favor, não. Para a sua segurança, pedimos as suas informações somente por telefone.</dd></div>
+  </dl>
+</section>
+
+<section id="contato">
+  <div><h2 data-en="Let's talk">Vamos conversar</h2>
+    <p id="say" data-en="Pick a plan and your message is ready. Our team will then call you.">Escolha um plano e a sua mensagem já fica pronta. Depois, nossa equipe liga para você.</p>
+    <div class="pick" id="pick" role="group"></div>
+    <p id="msg" aria-live="polite"></p>
+    <div class="ways">
+      <button class="btn" data-way="whatsapp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.5 20.5l1.3-4.4A8.8 8.8 0 1 1 8 19.3zM9 8.5c-.6 3 3 6.600 6 6.200l.8-1.700-2-1-1 .9c-1-.5-1.700-1.200-2.200-2.200l.9-1-1-2z"/></svg>WhatsApp</button>
+      <button class="btn" data-way="email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></svg><span data-en="Email">E-mail</span></button>
+    </div></div>
+  <img src="assets/ripe-oats.jpg" width="1125" height="1500" alt="" loading="lazy">
+</section>
+</main>
+<footer><img src="assets/oat-logo.svg" width="92" height="92" alt="O.A.T Health Clinic"><span><span data-en="Photos:">Fotos:</span> <a href="https://commons.wikimedia.org/w/index.php?curid=50247802">W.carter</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=7526440">Rasbak</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=114541472">Dave Spicer</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></span></footer>
+<p class="prev" data-en="Preview, not live yet">Prévia, ainda não está no ar</p>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),q=s=>[...document.querySelectorAll(s)],T=q('[data-en]');T.forEach(e=>e.dataset.pt=e.textContent);
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),lim=v=>Math.max(0,Math.min(1,v)),seg=(p,a,b)=>lim((p-a)/(b-a)),lerp=(a,b,t)=>a+(b-a)*t,io=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,out=t=>1-(1-t)**4;
+// ---- Words, in both languages ----
+let lang='pt',plan=-1,tt;
+const W={pt:{names:['Individual','Casal','Família','Ainda não sei'],group:'Escolha um plano',one:p=>`Olá! Quero saber mais sobre o plano ${p}.`,any:'Olá! Quero saber mais sobre os planos.',email:'Demonstração: aqui abre um e-mail para a clínica',whatsapp:'Demonstração: aqui abre o WhatsApp da clínica'},
+en:{names:['Individual','Couple','Family','Not sure yet'],group:'Pick a plan',one:p=>`Hello! I would like to know more about the ${p} plan.`,any:'Hello! I would like to know more about the plans.',email:'Demo: this will open an email to the clinic',whatsapp:"Demo: this will open the clinic's WhatsApp"}};
+const say=()=>{const w=W[lang];$('pick').setAttribute('aria-label',w.group);if(!$('pick').children.length)$('pick').innerHTML='<button></button>'.repeat(4);[...$('pick').children].forEach((b,i)=>{b.textContent=w.names[i];b.dataset.pick=i;b.setAttribute('aria-pressed',i===(plan<0?3:plan))});$('msg').textContent=plan<0||plan>2?w.any:w.one(w.names[plan]);$('msg').classList.remove('go');void $('msg').offsetWidth;$('msg').classList.add('go')};
+const set=l=>{lang=l;document.documentElement.lang=l==='pt'?'pt-BR':'en';T.forEach(e=>e.textContent=e.dataset[l]);$('lang').textContent=l==='pt'?'English':'Português';$('lang').lang=l==='pt'?'en':'pt-BR';$('toast').hidden=true;say();try{localStorage.setItem('oat-lang',l)}catch{}};
+$('lang').onclick=()=>set(lang==='pt'?'en':'pt');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.plan){plan=+d.plan;say();$('contato').scrollIntoView()}if(d.pick){plan=+d.pick;say()}
+ if(d.way){$('toast').textContent=W[lang][d.way];$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4000)}});
+
+// ---- Opening scene: the photo closes into O, A, T, and the letters become the three words ----
+const cv=$('scene'),c=cv.getContext('2d'),photo=new Image();photo.src='assets/green-oat-field.jpg';photo.onload=()=>{sharp='';kick()};
+const mk=(d,m)=>{const p=new Path2D();p.addPath(new Path2D(d),new DOMMatrix(m));return p};
+// Each letter in its own box: x, y, width, height.
+const L=[{p:mk('M365 747C452 747 511 802 511 876C511 956 441 1015 347 1015C258 1015 198 960 198 886C198 806 268 747 365 747ZM364 761C304 761 262 818 262 892C262 958 296 1003 345 1003C406 1003 447 946 447 872C447 806 413 761 364 761Z',[1,0,0,1,-198,-747]),w:313,h:268,t:'rada'},
+{p:mk('M690 745H708L801 957C815 988 829 1001 853 1002V1012H723V1002C746 1001 755 990 746 968L677 808L595 973C587 990 592 1002 611 1002V1012H537V1002C558 1000 571 988 583 965Z',[1,0,0,1,-537,-745]),w:316,h:267,t:'bençoada e',leaf:[mk('M130 708C143 668 170 632 215 617C258 603 305 613 347 600C325 626 312 656 283 676C250 697 215 694 190 692C165 690 148 696 130 708Z',[1.1166,0,0,1.1362,-70.4,-585.2]),mk('M137 700C165 668 200 655 247 640C205 660 165 672 137 700Z',[1.1166,0,0,1.1362,-70.4,-585.2])]},
+{p:mk('M91 782L323 780L327 857H316C308 815 285 797 236 797L235 985C235 1012 248 1022 276 1023V1034H127V1023C155 1022 167 1012 167 985L168 797C125 797 103 818 96 860H85Z',[1.05,0,0,1.05,-89.25,-819]),w:254,h:267,t:'ransformada'}];
+let SW=0,SH=0,sharp='';
+const size=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),k=[r.width,r.height,d].join();if(k===sharp)return;sharp=k;SW=r.width;SH=r.height;cv.width=SW*d;cv.height=SH*d;c.setTransform(d,0,0,d,0,0)};
+const F=n=>`600 ${n}px "EB Garamond", Georgia, serif`;
+const scene=p=>{size();if(!SW)return;const still=calm.matches;if(still)p=scrollY<innerHeight*.35?0:1;
+ const z=io(seg(p,.05,.5)),m=[0,1,2].map(i=>io(seg(p,.58+i*.035,.78+i*.035))),w=[0,1,2].map(i=>out(seg(p,.72+i*.05,.9+i*.05)));
+ c.fillStyle='#4b77b1';c.fillRect(0,0,SW,SH);
+ if(photo.naturalWidth){const k=Math.max(SW/1920,SH/1432)*lerp(1.12,1,z),iw=1920*k,ih=1432*k;c.drawImage(photo,(SW-iw)/2,(SH-ih)*lerp(.62,.72,z),iw,ih);
+  // The photo starts in slate blue so the white words read well, and gets its own colours back inside the letters.
+  if(z<1){c.globalCompositeOperation='saturation';c.globalAlpha=(1-z)*.55;c.fillStyle='#808080';c.fillRect(0,0,SW,SH);c.globalCompositeOperation='multiply';c.globalAlpha=1-z;c.fillStyle='#6886a8';c.fillRect(0,0,SW,SH);c.globalAlpha=1;c.globalCompositeOperation='source-over'}}
+ if(p>.05){
+  // Row of three letters in the middle, then a column of three lines.
+  const gap=26,rowW=L.reduce((a,l)=>a+l.w,0)+gap*2,s1=Math.min(SW*.84/rowW,SH*.62/268);let x=(SW-rowW*s1)/2;const row=L.map(l=>{const o={x,y:(SH-268*s1)/2+20,s:s1};x+=(l.w+gap)*s1;return o});
+  c.font=F(100);const wide=Math.max(...L.map(l=>l.w/268+c.measureText(l.t).width/65.5+.02)),cap=Math.min(SH*.172,(SW*.88)/wide),s2=cap/268,x2=(SW-wide*cap)/2,step=cap*1.52,y2=(SH-(step*2+cap))/2+18;
+  const col=L.map((l,i)=>({x:x2,y:y2+i*step,s:s2}));
+  const s0=Math.max(SW,SH)*1.35/62/s1,zoom=Math.exp(lerp(Math.log(s0),0,z)),near=(zoom-1)/(s0-1);
+  // The middle of the T's stem is where the camera starts.
+  const tx=row[2].x+122*s1,ty=row[2].y+130*s1,ox=lerp(tx,SW/2,near),oy=lerp(ty,SH/2,near);
+  const at=L.map((l,i)=>{const a=row[i],b=col[i],r={x:lerp(a.x,b.x,m[i]),y:lerp(a.y,b.y,m[i]),s:lerp(a.s,b.s,m[i])};return zoom>1.0005?{x:ox+(r.x-tx)*zoom,y:oy+(r.y-ty)*zoom,s:r.s*zoom}:r});
+  const mask=new Path2D();mask.rect(-2,-2,SW+4,SH+4);L.forEach((l,i)=>mask.addPath(l.p,new DOMMatrix([at[i].s,0,0,at[i].s,at[i].x,at[i].y])));c.fillStyle='#fff';c.fill(mask,'evenodd');
+  const g=seg(p,.4,.52);if(g){c.save();c.globalAlpha=g;c.translate(at[1].x,at[1].y);c.scale(at[1].s,at[1].s);c.fillStyle='#d8b250';c.fill(L[1].leaf[0]);c.fillStyle='#8f7a3a';c.fill(L[1].leaf[1]);c.restore()}
+  c.font=F(cap/.655);c.textBaseline='alphabetic';c.fillStyle='#22344a';L.forEach((l,i)=>{if(!w[i])return;const X=col[i].x+l.w*s2+cap*[.03,.07,-.1][i],Y=col[i].y+cap*.995,W=c.measureText(l.t).width;c.save();c.beginPath();c.rect(X-6,Y-cap*1.35,(W+20)*w[i],cap*1.9);c.clip();c.fillText(l.t,X-(1-w[i])*cap*.5,Y);c.restore()})}
+ const h=seg(p,.0,.13);$('hero').style.opacity=1-h;$('hero').style.transform=`translateY(${-h*SH*.16}px)`;$('hero').style.visibility=h>=1?'hidden':'';$('mean').style.opacity=seg(p,.88,.96)};
+
+// ---- Walking down the path ----
+const bg=q('#como .bg')[0],steps=q('.steps>div');
+const walk=p=>{if(calm.matches){bg.style.transform='';steps.forEach(s=>s.style.cssText='');return}bg.style.transform=`scale(${(1+p*.9).toFixed(4)})`;
+ steps.forEach((s,i)=>{const a=i?seg(p,i*.33-.03,i*.33+.09):1,b=i<2?seg(p,i*.33+.22,i*.33+.31):0;s.style.opacity=Math.min(out(a),1-b);s.style.transform=`translateY(${((1-out(a))*90-b*70).toFixed(1)}px)`;s.style.visibility=a<=0||b>=1?'hidden':''})};
+
+// ---- Plans: each person on a plan is an oat. The three cards are windows onto one field. ----
+const rnd=i=>{const x=Math.sin(i*127.1+11.7)*43758.5453;return x-Math.floor(x)};
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),mix=(a,b,t)=>{const A=hex(a),B=hex(b);return'#'+A.map((v,i)=>Math.round(lerp(v,B[i],t)).toString(16).padStart(2,'0')).join('')};
+// ---- Oats, drawn from the real plant: a jointed stem, long leaves, whorls of thin branches, and ridged husks that hang in pairs. ----
+const PAL={gold:{d:'#7d5a14',m:'#cf9d37',l:'#f8df9d',e:'#fff3cf',g:'#8f7430',s:'#8c6a20',h:'#efcf83',f:'#8d7a35',v:'#cdb767'},
+ white:{d:'#7f95aa',m:'#cfdbe5',l:'#ffffff',e:'#ffffff',g:'#93a7b8',s:'#8fa4b7',h:'#ffffff',f:'#8ba1b4',v:'#dbe5ed'},
+ done:{d:'#536c85',m:'#879eb3',l:'#bccbd8',e:'#d5e0e9',g:'#5f7890',s:'#5b748c',h:'#a9bccc',f:'#5d768d',v:'#9bb0c2'}};
+const tint=c=>({d:mix(c,'#0e1a26',.3),m:c,l:mix(c,'#ffffff',.26),e:mix(c,'#ffffff',.36),g:mix(c,'#0e1a26',.18),s:mix(c,'#0e1a26',.14),h:mix(c,'#ffffff',.14),f:mix(c,'#0e1a26',.16),v:mix(c,'#ffffff',.16)});
+const husks={},shapes=[],smaller=new WeakMap();
+// Shrinking a detailed picture a lot in one go makes it shimmer when it moves. So keep a copy of each at the size it has on screen, shrunk in gentle steps.
+const near=(img,s)=>{let L=smaller.get(img);if(!L)smaller.set(img,L={});const q=Math.max(0,Math.min(24,Math.round(Math.log2(1/s)*5)));if(!L[q]){let a=img,w=img.width,h=img.height,left=2**(q/5);while(left>1.001){const k=Math.min(2,left),b=document.createElement('canvas');w/=k;h/=k;left/=k;b.width=Math.ceil(w)+1;b.height=Math.ceil(h)+1;const g=b.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(a,0,0,a.width/k,a.height/k);a=b}L[q]=a}return[L[q],2**(q/5)]};
+// One seed head. Two papery outer husks with fine ridges, the grain between them, and a long bristle. Three kinds: open, half open, closed.
+const husk=(P,key,kind)=>husks[key+kind]||=(()=>{const cv=document.createElement('canvas');cv.width=132;cv.height=236;const c=cv.getContext('2d'),W=kind===2?25:31,N=168;c.translate(66,8);c.lineCap='round';c.lineJoin='round';
+ const leaf=(s,a,len,w,dark)=>{c.save();c.rotate(-s*a);const p=new Path2D();p.moveTo(0,0);p.bezierCurveTo(s*w*1.05,len*.08,s*w*1.32,len*.5,s*w*.1,len);p.bezierCurveTo(-s*w*.3,len*.72,-s*w*.42,len*.24,0,0);
+  const G=c.createLinearGradient(-s*w*.4,0,s*w*1.1,0);G.addColorStop(0,dark?P.d:P.m);G.addColorStop(.38,dark?P.m:P.l);G.addColorStop(.72,P.m);G.addColorStop(1,P.d);c.fillStyle=G;c.fill(p);
+  c.save();c.clip(p);const S=c.createLinearGradient(0,0,0,len);S.addColorStop(0,P.d+'b0');S.addColorStop(.2,P.d+'00');S.addColorStop(.75,P.d+'00');S.addColorStop(1,P.d+'90');c.fillStyle=S;c.fillRect(-80,0,160,len);
+  for(let i=0;i<5;i++){const f=-.22+i*.3;c.strokeStyle=i%2?P.d+'b8':P.e+'a0';c.lineWidth=i%2?4:3;c.beginPath();c.moveTo(0,2);c.bezierCurveTo(s*w*f*.95,len*.1,s*w*f*1.2,len*.52,s*w*.1,len);c.stroke()}c.restore();
+  c.strokeStyle=P.d+'70';c.lineWidth=4;c.stroke(p);c.strokeStyle=P.e+'b8';c.lineWidth=1.8;c.stroke(p);c.restore()};
+ const open=[.25,.14,.05][kind];
+ if(kind<2){c.strokeStyle=P.s;c.lineWidth=2.4;c.beginPath();c.moveTo(1,N*.35);c.quadraticCurveTo(4,N*.95,kind?-15:17,N*1.28);c.stroke()}
+ leaf(-1,open*.35,N*.8,W*.72,true);if(kind===0){const p=new Path2D();p.moveTo(0,14);p.bezierCurveTo(17,N*.2,14,N*.62,1,N*.86);p.bezierCurveTo(-14,N*.62,-15,N*.2,0,14);c.fillStyle=P.g;c.fill(p);c.strokeStyle=P.l+'99';c.lineWidth=1.5;for(const x of[-6,0,6]){c.beginPath();c.moveTo(0,16);c.quadraticCurveTo(x*1.7,N*.45,x*.3,N*.82);c.stroke()}}
+ leaf(-1,open,N*.94,W,false);leaf(1,open,N,W,false);
+ c.fillStyle=P.s;c.beginPath();c.ellipse(0,2,5,5.5,0,0,7);c.fill();return cv})();
+// The branching of one plant. Sizes are parts of its height, and every plant is a little different.
+const shape=k=>shapes[k]||=(()=>{const r=i=>rnd(k*31.7+i*3.3),o=[];let q=0;for(let n=0;n<7;n++){const f=n/6,u=.42+.53*f**.9,many=n<2?3:n<6?2:1;for(let j=0;j<many;j++){const s=(j+n+k)%2?1:-1,L=(.215-.165*f)*(j===2?.5:j?.72+.25*r(q++):.9+.3*r(q++)),up=.3+.5*r(q++),fall=.05+.34*r(q++),B={u:u+(j-1)*.008,s,L,up,fall,h:[]};
+  B.h.push({t:1,z:.92+.2*r(q++),k:q%2,p:r(q++)*6});if(n<5&&j<2)B.h.push({t:.6,z:.8+.16*r(q++),k:(q+1)%3,p:r(q++)*6});o.push(B)}}return o})();
+// x, y: foot of the plant. h: height. b: how far the top leans. o: {pal, done 0-1, lit 0-1, t seconds, leaves}
+const oat=(c,x,y,h,b,k,{pal='gold',done=0,lit=0,t=0,P=PAL[pal],key=pal}={})=>{if(h<24)return;const D=done>.01?PAL.done:null,col=n=>D?mix(P[n],D[n],done):P[n],cx=x+b*.1,cy=y-h*.62,tx=x+b,ty=y-h,at=u=>{const v=1-u;return[x*v*v+2*v*u*cx+u*u*tx,y*v*v+2*v*u*cy+u*u*ty]};c.lineCap='round';c.lineJoin='round';
+ // Leaves: long blades that rise from a joint, then bend over.
+ [[.13,.3,1],[.27,.34,-1]].forEach(([u,l,s0],i)=>{const[px,py]=at(u),s=(k+i)%2?s0:-s0,L=h*l*(.8+.35*rnd(k*7+i)),w=h*.0075,g=b*.25+Math.sin(t*1.1+k+i)*L*.025,ax=px+s*L*.2+g*.4,ay=py-L*.82,ex=px+s*L*(.62+.3*rnd(k+i*5))+g,ey=py-L*(.28+.3*rnd(k*3+i));
+  c.fillStyle=col('f');c.beginPath();c.moveTo(px-s*1,py);c.quadraticCurveTo(ax-s*w,ay-w,ex,ey);c.quadraticCurveTo(ax+s*w*1.5,ay+w*2.4,px+s*w*.6,py+w);c.fill();c.strokeStyle=col('v');c.lineWidth=Math.max(.6,h*.0024);c.beginPath();c.moveTo(px,py);c.quadraticCurveTo(ax+s*w*.2,ay+w*.5,ex,ey);c.stroke()});
+ // Stem: thick at the foot, thin at the top, with a light side and joints.
+ const w0=h*.0066*(1+lit*.25),L=[],R=[];for(let i=0;i<=12;i++){const u=i/12,[px,py]=at(u),w=w0*(1-u*.78);L.push([px-w,py]);R.push([px+w,py])}
+ c.fillStyle=col('s');c.beginPath();L.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));R.reverse().forEach(p=>c.lineTo(...p));c.fill();c.strokeStyle=col('h');c.lineWidth=w0*.75;c.beginPath();c.moveTo(x-w0*.3,y);c.quadraticCurveTo(cx-w0*.25,cy,tx,ty);c.stroke();
+ c.fillStyle=col('d');for(const u of[.13,.27]){const[px,py]=at(u);c.beginPath();c.ellipse(px,py,w0*1.35,w0*.95,0,0,7);c.fill()}
+ // Branches, then the seed heads that hang from them.
+ const seeds=[],thin=Math.max(.6,h*.003);c.beginPath();
+ for(const B of shape(k)){const[px,py]=at(B.u),l=B.L*h,ax=px+B.s*l*.5+b*.02,ay=py-l*B.up*1.15,ex=px+B.s*l+b*.06,ey=py+l*B.fall;c.moveTo(px,py);c.quadraticCurveTo(ax,ay,ex,ey);
+  for(const H of B.h){const q=H.t,v=1-q,X=px*v*v+2*v*q*ax+q*q*ex,Y=py*v*v+2*v*q*ay+q*q*ey,d=H.t===1?0:h*.022,a=B.s*.1*q+b/h*.5+Math.sin(t*1.5+H.p)*.07;if(d){c.moveTo(X,Y);c.quadraticCurveTo(X+B.s*d*.5,Y,X+B.s*d*.6,Y+d)}seeds.push([X+(d?B.s*d*.6:0),Y+d,a,H.z,H.k])}}
+ c.strokeStyle=col('s');c.lineWidth=thin*1.5;c.stroke();c.strokeStyle=col('h');c.lineWidth=thin*.65;c.stroke();
+ seeds.push([tx,ty,b/h*.8+Math.sin(t*1.4+k)*.05,1,0]);
+ const M=c.getTransform(),K=h*.088*(1+lit*.1)/168,put=(P,key)=>{for(const[X,Y,a,z,v]of seeds){const s=K*z,C=Math.cos(a)*s,S=Math.sin(-a)*s;c.setTransform(M.a*C,M.d*S,-M.a*S,M.d*C,M.a*X+M.e,M.d*Y+M.f);const[im,f]=near(husk(P,key,v),s*M.a);c.drawImage(im,-66,-8,im.width*f,im.height*f)}c.setTransform(M)};
+ put(P,key);if(D){c.globalAlpha=done;put(D,'done');c.globalAlpha=1}};
+// Oats further back: the same plant in one colour, drawn once and reused. "fog" softens the far ones.
+const crowd={};const back5=(col,key,fog)=>{const o=crowd[key];if(o&&o.col===col)return o.list;const P=tint(col);for(const n in husks)if(n.startsWith('b'+key))delete husks[n];
+ return(crowd[key]={col,list:[0,1,2,3,4,5].map(i=>{const cv=document.createElement('canvas');cv.width=220;cv.height=430;const c=cv.getContext('2d');if(fog&&'filter'in c)c.filter=`blur(${fog}px)`;const one=document.createElement('canvas');one.width=220;one.height=430;oat(one.getContext('2d'),105,428,400,(i%2?1:-1)*(8+i*4),60+i,{P,key:'b'+key});c.drawImage(one,0,0);return cv})}).list};
+const far=(c,img,x,y,h,lean)=>{const M=c.getTransform(),s=h/400;c.setTransform(M.a*s,0,-M.a*lean/400,M.d*s,M.a*x,M.d*y);const[im,f]=near(img,s*M.a);c.drawImage(im,-105,-428,im.width*f,im.height*f);c.setTransform(M)};
+
+const people=[[[.5,.86]],[[.36,.86],[.63,.78]],[[.24,.8],[.42,.9],[.58,.52],[.71,.6],[.84,.45]]],cards=q('.plan').map((e,i)=>({e,i,c:e.querySelector('canvas'),wind:0,on:0}));
+cards.forEach(k=>{k.e.addEventListener('pointerenter',()=>{k.on=1;k.wind=1.6});k.e.addEventListener('pointerleave',()=>k.on=0)});
+const field=t=>cards.forEach(k=>{const cv=k.c,W=cv.clientWidth,H=cv.clientHeight,d=Math.min(2,devicePixelRatio||1),X=cv.getBoundingClientRect().left;if(!W)return;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);k.wind*=.97;
+ const G=g.createLinearGradient(0,0,0,H);G.addColorStop(0,'#4a7299');G.addColorStop(.75,'#c3d3df');G.addColorStop(1,'#93aabd');g.fillStyle=G;g.fillRect(0,0,W,H);
+ const blow=(x,p)=>Math.sin(t*.8-(x+X)*.004+p*.35)*.6+Math.sin(t*1.9-(x+X)*.012+p)*.22+k.wind*Math.sin(t*3+p);
+ [['#93a9bc',.44,21,0,1.8,.6],['#66819a',.36,24,500,.9,.6]].forEach(([col,h0,gap,o,fog,al],r)=>{g.globalAlpha=al;const im=back5(col,r,fog),a=Math.floor((X-60)/gap),b=Math.ceil((X+W+60)/gap);for(let n=a;n<b;n++){const x=n*gap+rnd(n+o)*gap*1.3-X,h=H*h0*(.72+rnd(n*3+o)*.55);far(g,im[Math.abs(n*5+r)%6],x,H+h*.12,h,blow(x,rnd(n+o)*6)*h*.12)}g.globalAlpha=1});
+ people[k.i].forEach(([x,h],i)=>{const H1=H*h*.93;oat(g,W*x,H+4,H1,blow(W*x,i*1.7)*H1*.09+H1*.05*(i%2?-1:1),i+k.i*7,{t,lit:k.on*.6})})});
+
+// ---- One loop. Values ease toward the scroll position, so a mouse wheel feels smooth. ----
+const prog=e=>{const b=e.getBoundingClientRect();return lim(-b.top/Math.max(1,b.height-innerHeight))};let a=null,b=null,raf=0,t0=performance.now(),plansOn=false,last=0;
+const frame=now=>{raf=0;const dt=Math.min(100,now-last);last=now;const A=prog($('inicio')),B=prog($('como')),k=calm.matches?1:1-Math.exp(-dt/90);a=a===null?A:Math.abs(A-a)<.0004?A:a+(A-a)*k;b=b===null?B:Math.abs(B-b)<.0004?B:b+(B-b)*k;
+ if($('inicio').getBoundingClientRect().bottom>-50)scene(a);if($('como').getBoundingClientRect().top<innerHeight*1.2)walk(b);if(plansOn)field(calm.matches?2:(now-t0)/1000);
+ document.body.classList.toggle('solid',a>.2||scrollY>innerHeight*3.2);if((a!==A||b!==B||plansOn&&!calm.matches)&&!document.hidden)kick()},kick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
+new IntersectionObserver(e=>{plansOn=e.some(x=>x.isIntersecting);kick()}).observe(q('.plans')[0]);
+addEventListener('scroll',kick,{passive:true});addEventListener('resize',()=>{sharp='';kick()});document.addEventListener('visibilitychange',kick);calm.addEventListener('change',kick);if(document.fonts)document.fonts.load(F(40),'Orada').then(()=>{sharp='';kick()});
+let l='pt';try{l=localStorage.getItem('oat-lang')||localStorage.getItem('oat-show-lang')||'pt'}catch{}set(l==='en'?'en':'pt');kick();
+}
+</script>
+</body>
+</html>
