@@ -306,8 +306,8 @@ const WORDS = {
   // ---- 8. Let's work together ----
   n8: { en: 'Let’s work together', pt: 'Vamos trabalhar juntos' },
   endp: { en: 'If you like this, I’ll email you a written proposal with a fixed price. The website doesn’t go live, and you owe nothing, until you say yes in writing.', pt: 'Se você gostar, mando por email uma proposta escrita, com preço fixo. O site não vai ao ar e nada é cobrado até você dizer sim por escrito.' },
-  mail: { en: 'You can contact me by *email*', pt: 'Você pode falar comigo por *email*' },
-  mailp: { en: 'Questions, changes, prices and every yes or no. That way we both always have a written record, with the date. If we talk in person at the clinic, I send you a summary by email the same day.', pt: 'Dúvidas, mudanças, preços e cada sim ou não. Assim, nós dois sempre temos tudo por escrito, com a data. Se conversarmos pessoalmente na clínica, mando um resumo por email no mesmo dia.' },
+  mail: { en: 'Email me *anytime!*', pt: 'Me mande um email *quando quiser!*' },
+  mailp: { en: 'Questions, changes and every yes or no. If we talk in person at the clinic, I send you a summary by email the same day.', pt: 'Dúvidas, mudanças e cada sim ou não. Se conversarmos pessoalmente na clínica, mando um resumo por email no mesmo dia.' },
   count: { en: 'You can count on', pt: 'Você pode contar com' },
   counts: { en: ['A price in writing before each step', 'An email every week with what’s done and what’s next', 'An answer to your emails within 1 business day', '30 days of free fixes after each step', 'The website, accounts and data in the clinic’s name', 'If we ever stop, 30 days’ notice and everything handed over'], pt: ['Um preço por escrito antes de cada etapa', 'Um email toda semana com o que ficou pronto e o que vem depois', 'Resposta aos seus emails em até 1 dia útil', '30 dias de correções grátis depois de cada etapa', 'O site, as contas e os dados no nome da clínica', 'Se um dia pararmos, 30 dias de aviso e tudo entregue a você'] },
   ask: { en: 'I’d count on you for', pt: 'Da sua parte, preciso de' },
