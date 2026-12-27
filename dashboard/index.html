@@ -151,9 +151,13 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 26px;margin:0}
 #plot{display:flex;gap:clamp(4px,.7vw,10px);align-items:stretch}#plot .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;color:#a9b8c8;font-size:14px;text-align:center;border-radius:14px}#plot .b i{display:block;border-radius:14px;background:#5d7894;transform-origin:50% 100%;transition:background-color .2s,height .7s var(--ease);animation:grow .9s calc(var(--i)*35ms) var(--spring) backwards}#plot .b:last-child i{background:var(--gold)}#plot:hover .b i,#plot:focus-within .b i{background:#4a627c}#plot .b.hot i,#plot:hover .b.hot i,#plot:focus-within .b.hot i{background:var(--gold)}#plot .b.hot{color:#fff}#plot .b span{line-height:20px;white-space:nowrap}
 @keyframes grow{from{transform:scaleY(0)}}
 @media(max-width:760px){#plot .b:nth-child(odd) span{visibility:hidden}}
-@media(max-width:760px){body:not(.out) .prev{position:static;width:fit-content;margin:0 0 24px 20px}.tabs2 sup{font-size:13px}.day{font-size:13px}}
-@media(max-width:560px){#main #q{font-size:28px}}
-@media(max-width:460px){#bar .logo{display:none}#bar{grid-template-columns:1fr auto}#nav{justify-self:start}#nav button{font-size:13.5px;padding:0 6px}.day{padding:6px 4px;letter-spacing:-.02em}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}#stage{overflow:clip}#dlg{max-width:none}.ct{display:none}
+@media(max-width:1100px),(max-height:520px){body:not(.out) .prev{position:static;width:fit-content;margin:24px 0 24px 20px}.tabs2 sup{font-size:13px}.one p{white-space:normal}}
+@media(max-width:760px){.day{font-size:13px}.tabs2{gap:0 20px}.tabs2 button{padding:7px 0}.row{gap:12px}#dlg{padding:22px}dl{gap:12px 16px}#dlg select{font-size:16px}.mem{column-gap:10px}.mem .pay{flex:none}#dlg dl:not(.two){grid-template-columns:minmax(0,1fr);gap:4px}#dlg dl:not(.two) dt{color:var(--ink);font-weight:600}#dlg dl:not(.two) dd{margin-bottom:14px}.clip span{overflow-wrap:anywhere}}
+@media(max-width:560px){.coh{-webkit-mask-image:linear-gradient(90deg,#000 86%,#0000);mask-image:linear-gradient(90deg,#000 86%,#0000)}.coh table{margin-right:48px}#main #q{font-size:28px}.row{grid-template-columns:44px minmax(0,1.1fr) minmax(0,1fr)}.row small{text-wrap:balance}.day em{display:none}.day .ct{display:block;align-self:flex-end;font-weight:600}.day{padding:7px 8px}}
+@media(max-width:460px){#bar .logo{display:none}#bar{grid-template-columns:1fr auto}#nav{justify-self:start}#nav button{font-size:13.5px;padding:0 6px}}
+@media(max-width:385px){#bar{padding:0 8px}#nav button{font-size:13px;letter-spacing:-.03em;padding:0 5px}#bar .lang button{padding:0 2px}#bar .end>button{min-width:36px}#dlg .seg button{padding:0 10px;font-size:14px;white-space:nowrap}.one{gap:10px}.one p{font-size:14px}.one .do{padding:0 12px}#dlg .bar{gap:8px}#dlg .bar button{padding-inline:16px}}
+@media(max-height:520px){.out .prev,#login .logo{display:none}#login{gap:12px;padding:12px 24px;place-content:safe center}#login h1{font-size:34px}#login p{margin-top:6px;font-size:16px}#login .corner{top:12px}.out #stage{height:max(100svh,370px)}#signin .main,#phone .main{min-height:46px}}
 </style>
 </head>
 <body class="out">
@@ -292,13 +296,13 @@ const spark=B=>{const now=B.map(x=>x.v),old=B.filter(x=>x.was!==undefined).map(x
 const graph=(id,B,{f=String,cols})=>{const el=$(id),two=B[0].w!==undefined,old=B.some(x=>x.was!==undefined),last=B.length-1;
  if(st.tables){el.classList.add('tb');el.tabIndex=0;el.innerHTML=`<table><thead><tr>${[...cols,...(old?['Before']:[])].map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${[...B].reverse().map(x=>`<tr><td>${x.name}</td><td>${f(x.v)}</td>${two?`<td>${x.w}</td>`:''}${old?`<td>${x.was===undefined?'':f(x.was)}</td>`:''}</tr>`).join('')}</tbody></table>`;return}
  const W=el.clientWidth,H=el.clientHeight,hi=Math.max(...B.map(x=>Math.max(x.v,x.was||0))),lo=two?Math.max(...B.map(x=>x.w)):0;if(!hi&&!lo){el.innerHTML='<p>Nothing in this time yet.</p>';return}
- const raw=(hi+lo)/3,p10=10**Math.floor(Math.log10(raw)),step=Math.max(1,[1,2,5,10].find(k=>k*p10>=raw)*p10),top=Math.ceil(hi/step)*step,low=-Math.ceil(lo/step)*step,L=f(top).length*8.5+12,tp=12,bt=28,y=v=>tp+(H-tp-bt)*(top-v)/(top-low),sl=(W-L-16)/B.length,bw=Math.min(20,sl*.62),every=Math.ceil((st.span==='year'?38:62)/sl),cx=i=>L+sl*(i+.5);
+ const raw=(hi+lo)/3,p10=10**Math.floor(Math.log10(raw)),step=Math.max(1,[1,2,5,10].find(k=>k*p10>=raw)*p10),top=Math.ceil(hi/step)*step,low=-Math.ceil(lo/step)*step,L=f(top).length*8.5+12,tp=12,bt=28,y=v=>tp+(H-tp-bt)*(top-v)/(top-low),sl=(W-L-16)/B.length,bw=Math.min(20,sl*.62),every=Math.ceil((st.span==='year'?38:80)/sl),cx=i=>L+sl*(i+.5);
  let g='';for(let v=low;v<=top;v+=step)g+=`<path d="M${L} ${y(v)}H${W}" stroke="${v||!two?'var(--grid)':'var(--mute)'}"/><text x="${L-10}" y="${y(v)+5}" text-anchor="end">${f(Math.abs(v))}</text>`;
  const col=(i,v,up,c)=>{const h=Math.abs(y(v)-y(0)),q=Math.min(3,h),x0=cx(i)-bw/2,d=up?-1:1;return v?`<path pointer-events="none" d="M${x0} ${y(0)}v${d*(h-q)}q0 ${d*q} ${q} ${d*q}h${bw-2*q}q${q} 0 ${q} ${-d*q}v${-d*(h-q)}z" fill="${c}"/>`:''};
  if(!two)g+=(old?`<path class="was" fill="none" d="${path(B.filter(x=>x.was!==undefined).map(x=>x.was),cx,y)}"/>`:'')+`<path class="ln" d="${path(B.map(x=>x.v),cx,y)}"/>`;
  const say=x=>two?`${x.v} joined, ${x.w} left`:f(x.v);
  B.forEach((x,i)=>{g+=`<rect class="hit col" data-i="${i}" tabindex="0" role="img" aria-label="${x.name}: ${say(x)}${x.was===undefined?'':`. ${x.then}: ${f(x.was)}`}" x="${cx(i)-sl/2}" y="${tp}" width="${sl}" height="${H-tp-bt}"/>`+(two?col(i,x.v,true,'var(--slate)')+col(i,-x.w,false,'var(--gold)'):`<circle class="dot${last?'':' one'}" pointer-events="none" cx="${cx(i)}" cy="${y(x.v)}" r="5" fill="var(--slate)" stroke="var(--card)" stroke-width="2"/>`);
-  if((last-i)%every===0)g+=`<text x="${cx(i)}" y="${H-6}" text-anchor="middle">${x.tick}</text>`});
+  if((last-i)%every===0)g+=`<text x="${Math.min(cx(i),W-(st.span==='year'?14:32))}" y="${H-6}" text-anchor="middle">${x.tick}</text>`});
  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}</svg><div class="tip" hidden></div>`;const t=el.lastChild;
  el.onpointerover=el.onfocusin=e=>{const i=e.target.dataset?.i;if(i===undefined)return;const x=B[i];t.innerHTML=`<b>${say(x)}</b>${x.name}${x.was===undefined?'':`<br>${x.then}: ${f(x.was)}`}`;t.hidden=false;const h=t.offsetWidth/2;t.style.left=Math.max(h,Math.min(W-h,cx(+i)))+'px';t.style.top=Math.max(t.offsetHeight-30,y(Math.max(x.v,x.was||0))-12)+'px'};
  el.onpointerleave=el.onfocusout=()=>t.hidden=true};
@@ -350,7 +354,7 @@ const K=[0,.03,.13,.25,.38,.76,.98];
 const calendar=()=>{const m=new Date(today.getFullYear(),today.getMonth()+st.cal,1),n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),lead=m.getDay(),past=visitsOn();let h='',tot=0,virt=0;
  'Su Mo Tu We Th Fr Sa'.split(' ').forEach(d=>h+=`<span class="dow">${d}</span>`);h+='<span></span>'.repeat(lead);
  for(let d=1;d<=n;d++){const t=new Date(m.getFullYear(),m.getMonth(),d),l=booked(t,past),N=l.length,L=level(N),c=`${+t===+today?' today':''}${+t===st.sel?' sel':''}`;tot+=N;virt+=l.filter(x=>x.v).length;
-  h+=N?`<button class="day has${L>4?' dk':''}${c}" style="--k:${K[L]}" data-day="${+t}" aria-pressed="${+t===st.sel}" aria-label="${fmt(t,{month:'long',day:'numeric'})}, ${N} appointment${N===1?'':'s'}"><i>${d}</i>${l.slice(0,2).map(x=>`<span${x.v?' class="v"':''}>${brief(x.p.name)}</span>`).join('')}${N>2?`<em>+${N-2} More</em>`:''}</button>`:`<div class="day${c}"><i>${d}</i></div>`}
+  h+=N?`<button class="day has${L>4?' dk':''}${c}" style="--k:${K[L]}" data-day="${+t}" aria-pressed="${+t===st.sel}" aria-label="${fmt(t,{month:'long',day:'numeric'})}, ${N} appointment${N===1?'':'s'}"><i>${d}</i>${l.slice(0,2).map(x=>`<span${x.v?' class="v"':''}>${brief(x.p.name)}</span>`).join('')}${N>2?`<em>+${N-2} More</em>`:''}<b class="ct">${N}</b></button>`:`<div class="day${c}"><i>${d}</i></div>`}
  $('cal').innerHTML=h;$('calname').innerHTML=`${fmt(m,{month:'long'})} <span>${m.getFullYear()}</span>`;$('caltot').textContent=`${tot} appointments. Darker days are busier.`;$('calnext').disabled=st.cal>=1};
 const dayPanel=(dir=0)=>{const t=new Date(st.sel),l=booked(t,visitsOn()).sort((a,b)=>mins(a.at)-mins(b.at)),N=l.length,box=$('dayp'),old=[...box.children],e=document.createElement('div');
  e.innerHTML=`<header><h3>${fmt(t,{weekday:'long'})}</h3><p>${fmt(t,{month:'long',day:'numeric'})}, ${N} appointment${N===1?'':'s'}</p></header><div class="roll" data-roll="dayp" tabindex="0" role="region" aria-label="Appointments">${l.map(({p,v,first,at},i)=>{const b=`<time>${at}</time><span><b>${esc(p.name)}</b><span>${v?'Virtual':'In person'}${first?', <em>new patient</em>':''}</span><span>eCW ID ${p.ecw}</span><span>${esc(p.phone)}</span></span>`;return p.guest?`<div class="ap" style="--i:${i}">${b}</div>`:`<button class="ap" style="--i:${i}" data-open="${p.id}">${b}</button>`}).join('')}</div>`;
@@ -478,7 +482,7 @@ new ResizeObserver(()=>{sizeStage();if($('hi').firstElementChild)$('spots').styl
 new IntersectionObserver(e=>{seenStage=e[0].isIntersecting;if(seenStage)wake()}).observe($('stage'));document.addEventListener('visibilitychange',wake);setInterval(()=>{C=sky();wake()},6e4);still.addEventListener('change',wake);
 // ---- Moving between screens ----
 let enter=true;
-const topbar=()=>document.body.classList.toggle('solid',st.in&&(st.view!=='Overview'||scrollY>70));
+const topbar=()=>document.body.classList.toggle('solid',st.in&&(st.view!=='Overview'||scrollY>(innerWidth<760?14:70)));
 const slide=()=>{const b=$('nav').querySelector('[aria-current]'),i=$('nav').querySelector('i');if(b&&i){i.style.width=b.offsetWidth+'px';i.style.translate=b.offsetLeft+'px 0'}};
 const draw=()=>{const B=document.body;B.classList.toggle('out',!st.in);['Overview','Patients','Analytics'].forEach(v=>B.classList.toggle('v-'+v,st.in&&st.view===v));$('login').inert=st.in;$('bar').inert=!st.in;$('spots').inert=$('visit').inert=!st.in;
  if(!$('nav').children.length)$('nav').innerHTML='<i></i>'+Object.keys(views).map(v=>`<button data-view="${v}">${v}</button>`).join('');
@@ -562,7 +566,7 @@ const setLang=l=>{unspeak();lang=l;try{localStorage.setItem('oat-admin-lang',l)}
 const show=h=>{$('dlg').innerHTML=h;if(!$('dlg').open){$('dlg').showModal();$('dlg').scrollTop=0}};
 // The icon becomes a check mark for 3 seconds. Demo only: it shows even if the browser blocked the copy. Check the result before real use.
 const tick=b=>{const name=b.dataset.name||=b.getAttribute('aria-label'),set=(n,c)=>{b.querySelector('use').setAttribute('href','#i-'+n);b.classList.toggle('done',c);b.setAttribute('aria-label',c?'Copied':name)};set('check',true);clearTimeout(b.t);b.t=setTimeout(()=>set('copy',false),3000)};
-const clip=(p,k,t)=>`<dd class="clip"><span>${esc(p[k])}</span><button type="button" data-clip="${k}" data-id="${p.id}" aria-label="Copy ${t}" title="Copy">${ico('copy')}</button></dd>`;
+const clip=(p,k,t)=>`<dd class="clip"><span>${esc(p[k]).replace('@','@<wbr>')}</span><button type="button" data-clip="${k}" data-id="${p.id}" aria-label="Copy ${t}" title="Copy">${ico('copy')}</button></dd>`;
 let just='',touched=0,tab='info',rep='';
 // Contact history: fixed reasons only, so nobody types health details here. Made-up entries for the demo.
 const ways={WhatsApp:'chat','Phone call':'phone',Email:'mail'},whys=['Payment reminder','Appointment reminder','Question about the plan','Virtual visit offer','Sent a link','Asked them to call us'];
